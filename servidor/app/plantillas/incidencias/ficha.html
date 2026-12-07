@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Incidencia {{ i.numero }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/incidencias">Incidencias</a></div><h1>Incidencia {{ i.numero }}</h1>
+  <div class="sub">{{ ("Habitación " ~ hab.numero) if hab else i.lugar }} · {{ DESTINOS[i.destino] }} · {{ i.creado|fecha }} {{ i.creado|hora }}</div></div>
+  <span class="chip i-{{ i.estado }}">{{ ESTADOS_INCIDENCIA[i.estado] }}</span></div>
+<div class="rejilla lateral-der">
+<section class="tarjeta"><div class="cuerpo">
+  {% if i.urgente %}<span class="chip p-urgente">Urgente</span> {% endif %}{% if i.bloquea %}<span class="chip p-alta">Habitación fuera de orden mientras siga abierta</span>{% endif %}
+  <p class="pre mt-p">{{ i.descripcion }}</p>
+  <dl class="dl"><dt>Abrió</dt><dd>{{ nombres.get(i.creado_por_id, "—") }}</dd>
+    {% if i.asignado_id %}<dt>Lo atiende</dt><dd>{{ nombres.get(i.asignado_id) }}</dd>{% endif %}
+    {% if i.resuelta_en %}<dt>Resuelta</dt><dd>{{ i.resuelta_en|fecha }} {{ i.resuelta_en|hora }} por {{ nombres.get(i.resuelta_por_id, "—") }}</dd>{% endif %}
+    {% if i.nota_resolucion %}<dt>Nota</dt><dd>{{ i.nota_resolucion }}</dd>{% endif %}</dl>
+  {% if i.foto_ruta %}<p class="mt"><a href="/incidencias/{{ i.id }}/foto" target="_blank" rel="noopener"><img class="foto-incidencia" src="/incidencias/{{ i.id }}/foto" alt="Foto de la incidencia"></a></p>{% endif %}
+</div></section>
+{% if puede %}
+<section class="tarjeta"><div class="cab"><h2>Atender</h2></div><div class="cuerpo">
+  {% if i.estado == "abierta" %}<form method="post" action="/incidencias/{{ i.id }}/estado"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="en_curso"><button class="boton bloque">{{ icono("play", "p") }} Me encargo</button></form>{% endif %}
+  {% if i.estado != "resuelta" %}
+  <form method="post" action="/incidencias/{{ i.id }}/estado" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="resuelta">
+    <div class="campo"><label for="no">Qué se ha hecho</label><input id="no" name="nota" maxlength="500"></div>
+    <button class="boton verde bloque">{{ icono("check", "p") }} Resuelta</button></form>
+  {% else %}
+  <form method="post" action="/incidencias/{{ i.id }}/estado"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="abierta"><button class="boton bloque">Reabrir</button></form>
+  {% endif %}
+</div></section>
+{% endif %}
+</div>
+{% endblock %}

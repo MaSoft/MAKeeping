@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Recepción{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Recepción</h1><div class="sub">{{ hotel.nombre }} · {{ fecha|fecha }}</div></div>
+  <div class="fila">{% include "_selector.html" %}<a class="boton" href="/preparar?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}">{{ icono("calendario", "p") }} Preparar el día</a></div></div>
+<div class="rejilla d2">
+<section class="tarjeta"><div class="cab"><h2>Salidas</h2><span class="mudo peq">Confirma cuando el cliente deje la habitación</span></div>
+  <div class="cuerpo sin">{% if not salidas %}<div class="cuerpo">{{ vacio("No hay salidas previstas.", "llave") }}</div>{% else %}
+  <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Hab.</th><th>Estado</th><th>Camarera</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for h, x in salidas %}<tr><td><strong>{{ h.numero }}</strong>{% if x.tipo == "salida_entrada" %} <span class="chip">Entra otro</span>{% endif %}</td>
+    <td><span class="chip s-{{ x.estado }}">{{ ESTADOS_SERVICIO[x.estado] }}</span></td><td>{{ nombres.get(x.asignado_id, "—") }}</td>
+    <td>{% if not x.salida_hecha %}<form method="post" action="/recepcion/salida"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="habitacion" value="{{ h.id }}"><button class="boton p primario" {{ "disabled" if not es_hoy }}>Ha salido</button></form>
+      {% else %}<span class="mudo peq">{{ icono("check", "p") }} Salió</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}</div></section>
+<section class="tarjeta"><div class="cab"><h2>Llegadas</h2></div>
+  <div class="cuerpo sin">{% if not llegadas %}<div class="cuerpo">{{ vacio("No hay llegadas previstas.", "llave") }}</div>{% else %}
+  <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Hab.</th><th>Hora</th><th>Lista</th><th>Prioridad</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for h, x in llegadas %}<tr><td><strong>{{ h.numero }}</strong>{% if x.vip %} <span class="chip p-alta">VIP</span>{% endif %}</td><td>{{ x.hora_llegada or "—" }}</td>
+    <td>{% if h.ocupacion == "vacia" and h.limpieza == "revisada" and not h.bloqueo %}<span class="chip s-revisada">Lista</span>{% else %}<span class="chip s-pendiente">{{ ESTADOS_SERVICIO[x.estado] }}</span>{% endif %}</td>
+    <td><form method="post" action="/servicios/{{ x.id }}/prioridad" data-auto><input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="valor" aria-label="Prioridad de la {{ h.numero }}">{% for v, t in PRIORIDADES.items() %}<option value="{{ v }}" {{ "selected" if x.prioridad == v }}>{{ t }}</option>{% endfor %}</select></form></td>
+    <td>{% if h.ocupacion == "vacia" %}<form method="post" action="/recepcion/entrada"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="habitacion" value="{{ h.id }}"><button class="boton p">Entra</button></form>{% else %}<span class="mudo peq">Ocupada</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}</div></section>
+</div>
+<div class="rejilla d2 mt">
+<section class="tarjeta"><div class="cab"><h2>Vacías listas para vender</h2><span class="mudo peq">{{ listas|length }}</span></div>
+  <div class="cuerpo">{% if listas %}<div class="fila">{% for h in listas %}<span class="chip s-revisada">{{ h.numero }}</span>{% endfor %}</div>{% else %}<p class="mudo">Ninguna todavía.</p>{% endif %}</div></section>
+<section class="tarjeta"><div class="cab"><h2>Salida o entrada no prevista</h2></div><div class="cuerpo">
+  <form class="fila" method="post" action="/recepcion/salida"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="habitacion" aria-label="Habitación que sale" required><option value="">Habitación…</option>{% for h in habitaciones if h.ocupacion == "ocupada" %}<option value="{{ h.id }}">{{ h.numero }}</option>{% endfor %}</select>
+    <button class="boton" {{ "disabled" if not es_hoy }}>Ha salido</button></form>
+  <form class="fila mt-p" method="post" action="/recepcion/entrada"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="habitacion" aria-label="Habitación que entra" required><option value="">Habitación…</option>{% for h in habitaciones if h.ocupacion == "vacia" and h.bloqueo != "fuera_orden" %}<option value="{{ h.id }}">{{ h.numero }}{{ "" if h.limpieza == "revisada" else " (" ~ LIMPIEZA[h.limpieza]|lower ~ ")" }}</option>{% endfor %}</select>
+    <button class="boton">Entra un cliente</button></form>
+</div></section>
+</div>
+{% endblock %}

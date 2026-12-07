@@ -1,0 +1,109 @@
+{% from "_macros.html" import icono, avatar %}<!DOCTYPE html>
+<html lang="es" data-tema="{{ 'oscuro' if request and request.cookies.get('mas_tema') == 'oscuro' else 'claro' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+{% if inactividad and inactividad[0] %}<meta name="inactividad" content="{{ inactividad[0] }},{{ inactividad[1] }}">{% endif %}
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+<title>{% block titulo %}MAKeeping{% endblock %} · {{ tenant.nombre if tenant else "MAKeeping" }}</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('makeeping.css') }}">
+<script src="{{ estatico('htmx.min.js') }}" defer></script>
+<script src="{{ estatico('makeeping.js') }}" defer></script>
+</head>
+<body>
+{% set ruta = request.url.path %}
+{% set s = sesion %}
+<div class="app">
+  <aside class="lateral" aria-label="Menú">
+    <div class="marca"><span class="logo-letra">{{ tenant.nombre[:1] }}</span><span class="linea">{{ tenant.nombre }}</span></div>
+    <nav>
+      <a href="/inicio" class="{{ 'activo' if ruta.startswith('/inicio') }}">{{ icono("inicio") }} Inicio</a>
+      {% if es_gobernanza(s.rol) or s.rol in ("recepcion", "mantenimiento") %}
+      <a href="/pisos" class="{{ 'activo' if ruta.startswith('/pisos') or ruta.startswith('/habitaciones') }}">{{ icono("empresa") }} Habitaciones</a>
+      {% endif %}
+      {% if s.rol in ROLES_RECEPCION %}
+      <a href="/preparar" class="{{ 'activo' if ruta.startswith('/preparar') }}">{{ icono("calendario") }} Preparar el día</a>
+      <a href="/recepcion" class="{{ 'activo' if ruta.startswith('/recepcion') }}">{{ icono("llave") }} Recepción</a>
+      {% endif %}
+      {% if es_gobernanza(s.rol) %}
+      <a href="/reparto" class="{{ 'activo' if ruta.startswith('/reparto') }}">{{ icono("usuarios") }} Reparto{% if menu.sin_asignar %}<span class="contador rojo" title="Sin asignar hoy">{{ menu.sin_asignar }}</span>{% endif %}</a>
+      <a href="/revision" class="{{ 'activo' if ruta.startswith('/revision') }}">{{ icono("check") }} Revisión{% if menu.revisar %}<span class="contador">{{ menu.revisar }}</span>{% endif %}</a>
+      {% endif %}
+      {% if s.rol in ("camarera",) or es_gobernanza(s.rol) %}
+      <a href="/mi-hoja" class="{{ 'activo' if ruta.startswith('/mi-hoja') }}">{{ icono("documento") }} Mi hoja{% if menu.mis_pendientes %}<span class="contador">{{ menu.mis_pendientes }}</span>{% endif %}</a>
+      {% endif %}
+      <div class="seccion">Equipo</div>
+      {% if es_gobernanza(s.rol) %}
+      <a href="/cuadrante" class="{{ 'activo' if ruta.startswith('/cuadrante') and not ruta.startswith('/cuadrante/mio') }}">{{ icono("calendario") }} Cuadrante</a>
+      {% endif %}
+      <a href="/cuadrante/mio" class="{{ 'activo' if ruta.startswith('/cuadrante/mio') }}">{{ icono("calendario") }} Mi cuadrante</a>
+      <a href="/ausencias" class="{{ 'activo' if ruta.startswith('/ausencias') }}">{{ icono("bandeja") }} Ausencias{% if menu.ausencias %}<span class="contador rojo" title="Solicitudes por resolver">{{ menu.ausencias }}</span>{% endif %}</a>
+      <a href="/vacaciones" class="{{ 'activo' if ruta.startswith('/vacaciones') }}">{{ icono("sol") }} Vacaciones</a>
+      {% if s.rol in ROLES_CARGA %}<a href="/informes/carga" class="{{ 'activo' if ruta.startswith('/informes/carga') }}">{{ icono("grafico") }} Carga de trabajo</a>{% endif %}
+      <div class="seccion">Día a día</div>
+      <a href="/incidencias" class="{{ 'activo' if ruta.startswith('/incidencias') }}">{{ icono("herramienta") }} Incidencias{% if menu.incidencias %}<span class="contador">{{ menu.incidencias }}</span>{% endif %}</a>
+      <a href="/objetos" class="{{ 'activo' if ruta.startswith('/objetos') }}">{{ icono("caja") }} Objetos olvidados</a>
+      {% if menu.fichaje or gestiona_jornada(s.rol) %}
+      <a href="/control-horario" class="{{ 'activo' if ruta.startswith('/control-horario') }}">{{ icono("reloj") }} Control horario</a>
+      {% endif %}
+      {% if s.rol in ("direccion", "gobernanta") %}
+      <div class="seccion">Administración</div>
+      <a href="/admin/personal" class="{{ 'activo' if ruta.startswith('/admin/personal') }}">{{ icono("contacto") }} Personal</a>
+      <a href="/admin/hoteles" class="{{ 'activo' if ruta.startswith('/admin/hoteles') }}">{{ icono("empresa") }} Hoteles y habitaciones</a>
+      {% if s.rol == "direccion" %}
+      <a href="/admin/ajustes" class="{{ 'activo' if ruta.startswith('/admin/ajustes') }}">{{ icono("ajustes") }} Ajustes</a>
+      <a href="/admin/actividad" class="{{ 'activo' if ruta.startswith('/admin/actividad') }}">{{ icono("historial") }} Actividad</a>
+      {% endif %}
+      {% endif %}
+    </nav>
+    <div class="pie-lateral">MAKeeping {{ VERSION }} · <a href="https://masoft.es" target="_blank" rel="noopener">Masoft.es</a></div>
+  </aside>
+  <div class="velo-menu"></div>
+  <div class="principal">
+    <header class="cabecera">
+      <button class="boton-icono menu-movil" data-menu aria-label="Menú">{{ icono("menu") }}</button>
+      <div class="espacio"></div>
+      {% if menu.fichaje %}{% set fj = menu.fichaje %}
+      <div class="fichaje-cab {{ fj.estado }}" title="Control horario">
+        {% if fj.estado == "fuera" %}
+          <a href="/control-horario" class="fichaje-estado" title="Sin fichar" aria-label="Sin fichar">{{ icono("aviso", "p") }}<span class="ocultar-movil">Sin fichar</span></a>
+          <form method="post" action="/fichaje/entrada"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="boton p primario">Fichar</button></form>
+        {% else %}
+          <button type="button" class="fichaje-estado" data-fichaje-tiempo title="{{ 'Jornada en marcha' if fj.estado == 'trabajando' else 'Jornada en pausa' }}: pulsa para ver el tiempo" aria-label="Ver el tiempo de la jornada">{{ icono("reloj", "p") }}
+            <span class="fichaje-tiempo">{% if fj.estado == "trabajando" %}<span data-desde="{{ fj.desde_ts }}" data-base="{{ fj.base }}">0:00</span>{% else %}{{ (fj.trabajado_seg // 3600) }}:{{ "%02d"|format(fj.trabajado_seg % 3600 // 60) }}{% endif %}</span></button>
+          {% if fj.estado == "trabajando" %}
+          <form method="post" action="/fichaje/pausa"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="boton-redondo" title="Pausar fichaje (no cuenta como trabajo)" aria-label="Pausar fichaje">{{ icono("pausa") }}</button></form>
+          {% else %}
+          <form method="post" action="/fichaje/reanudar"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="boton-redondo" title="Reanudar la jornada" aria-label="Reanudar la jornada">{{ icono("play") }}</button></form>
+          {% endif %}
+          <form method="post" action="/fichaje/salida" data-confirmar="¿Finalizar la jornada de hoy?" data-boton="Finalizar"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="boton-redondo" title="Finalizar la jornada" aria-label="Finalizar la jornada">{{ icono("stop") }}</button></form>
+        {% endif %}
+      </div>
+      {% endif %}
+      <a class="boton-icono" href="/avisos" aria-label="Avisos" title="Avisos">{{ icono("campana") }}{% if menu.avisos %}<span class="punto">{{ menu.avisos }}</span>{% endif %}</a>
+      <a class="usuario-cab" href="/perfil" title="Mi perfil">{{ avatar(s.usuario.nombre) }}<span class="ocultar-movil">{{ s.usuario.nombre }}</span></a>
+      <button class="boton-icono boton-tema" type="button" data-tema-alternar aria-label="Cambiar entre tema claro y oscuro" title="Tema claro / oscuro"><span class="tema-luna">{{ icono("luna") }}</span><span class="tema-sol">{{ icono("sol") }}</span></button>
+      <form method="post" action="/salir" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión">{{ icono("salir") }}</button></form>
+    </header>
+    <main class="contenido">
+      {% include "_mensajes.html" %}
+      {% block contenido %}{% endblock %}
+    </main>
+    <footer class="pie"><a href="/legal/aviso">Aviso legal</a> · <a href="/legal/privacidad">Privacidad</a> · <a href="/legal/cookies">Cookies</a></footer>
+  </div>
+</div>
+{% if menu.fichaje and menu.fichaje.estado == "fuera" and not menu.fichaje.fichado_hoy and request.cookies.get("fichaje_omitido") != menu.fichaje.hoy %}
+<dialog id="dialogo-fichar" data-abrir-al-cargar data-dia="{{ menu.fichaje.hoy }}">
+  <div class="cuerpo"><h2>Hola, {{ s.usuario.nombre.split(" ")[0] }}</h2><p>Todavía no has fichado hoy. ¿Quieres fichar la entrada ahora?</p></div>
+  <form class="acciones" method="post" action="/fichaje/entrada"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="boton" type="button" data-ahora-no>Ahora no</button><button class="boton primario">Fichar entrada</button></form>
+</dialog>
+{% endif %}
+<dialog id="dialogo-confirmar">
+  <div class="cuerpo"><p data-texto></p></div>
+  <div class="acciones"><button class="boton" data-cancelar type="button">Cancelar</button><button class="boton primario" data-ok type="button">Aceptar</button></div>
+</dialog>
+</body>
+</html>

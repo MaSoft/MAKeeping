@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Vacaciones {{ anio }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Vacaciones {{ anio }}</h1>
+  <div class="sub">{{ deptos[depto] }} · {{ hotel.nombre }}{% if plan %} · <span class="chip {{ 's-revisada' if plan.estado == 'aplicado' else 's-pendiente' }}">{{ ESTADOS_PLAN[plan.estado] }}</span>{% endif %}</div></div>
+  <div class="fila nowrap"><a class="boton" href="/vacaciones?anio={{ anio - 1 }}&depto={{ depto }}" aria-label="Año anterior">{{ icono("izquierda", "p") }}</a>
+    <a class="boton" href="/vacaciones?anio={{ anio + 1 }}&depto={{ depto }}" aria-label="Año siguiente">{{ icono("derecha", "p") }}</a></div></div>
+{% if deptos|length > 1 %}<div class="periodo"><nav class="segmentos" aria-label="Departamento">{% for k, v in deptos.items() %}<a href="/vacaciones?anio={{ anio }}&depto={{ k }}" class="{{ 'activo' if depto == k }}">{{ v }}</a>{% endfor %}</nav></div>{% endif %}
+<div class="alerta info">{{ icono("info") }}<div>Gobernanza pone los tramos y cuántas personas pueden ir en cada uno. Cada persona marca hasta {{ max_pref }} tramos por orden de preferencia. El sorteo decide un orden al azar y, por ese orden, a cada una le toca el tramo que más quiere entre los que aún tienen plaza. El orden del sorteo queda a la vista.</div></div>
+
+{% if not plan %}
+  {% if gestiona %}<form class="tarjeta" method="post" action="/vacaciones/plan"><div class="cuerpo fila">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="depto" value="{{ depto }}"><input type="hidden" name="anio" value="{{ anio }}">
+    <span class="crece">Aún no hay plan de vacaciones de {{ anio }}.</span><button class="boton primario">{{ icono("mas", "p") }} Crear el plan de {{ anio }}</button></div></form>
+  {% else %}{{ vacio("Gobernanza aún no ha preparado el plan de vacaciones de este año.", "sol") }}{% endif %}
+{% else %}
+<div class="rejilla lateral-der">
+<div class="col">
+  <section class="tarjeta"><div class="cab"><h2>Tramos</h2><span class="mudo peq">{{ tramos|length }}</span></div><div class="cuerpo sin">
+    {% if not tramos %}<div class="cuerpo">{{ vacio("Sin tramos todavía.", "sol") }}</div>{% else %}
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Tramo</th><th>Días</th><th>Plazas</th><th>Lo piden</th>{% if plan.estado in ("sorteado", "aplicado") %}<th>Adjudicadas</th>{% endif %}{% if gestiona and plan.estado in ("borrador", "abierto") %}<th data-ordenar="no"></th>{% endif %}</tr></thead><tbody>
+    {% for t in tramos %}<tr><td data-valor="{{ t.desde.isoformat() }}">{{ t.desde|fecha }} – {{ t.hasta|fecha }}</td><td>{{ (t.hasta - t.desde).days + 1 }}</td><td>{{ t.plazas }}</td>
+      <td class="{{ 'texto-peligro' if pedidas[t.id] > t.plazas }}">{{ pedidas[t.id] }}</td>
+      {% if plan.estado in ("sorteado", "aplicado") %}<td>{{ ocupadas[t.id] }}</td>{% endif %}
+      {% if gestiona and plan.estado in ("borrador", "abierto") %}<td><form method="post" action="/vacaciones/{{ plan.id }}/quitar-tramo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="tramo" value="{{ t.id }}"><button class="boton-icono pequeno" title="Quitar" aria-label="Quitar el tramo">{{ icono("x", "p") }}</button></form></td>{% endif %}</tr>{% endfor %}
+    </tbody></table></div>{% endif %}
+    {% if gestiona and plan.estado in ("borrador", "abierto") %}
+    <form class="cuerpo fila form-linea" method="post" action="/vacaciones/{{ plan.id }}/tramo"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="date" name="desde" required aria-label="Desde"><input type="date" name="hasta" required aria-label="Hasta">
+      <input name="plazas" class="ancho-mini" value="1" inputmode="numeric" aria-label="Plazas" title="Plazas"><button class="boton">{{ icono("mas", "p") }} Añadir tramo</button></form>{% endif %}
+  </div></section>
+
+  {% if gestiona %}
+  <section class="tarjeta"><div class="cab"><h2>Quién ha elegido</h2><span class="mudo peq">{{ con_prefs|length }} de {{ gente|length }}</span></div><div class="cuerpo sin">
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Persona</th><th>Preferencias</th>{% if plan.estado in ("sorteado", "aplicado") %}<th>Le toca</th><th>Orden del sorteo</th>{% endif %}</tr></thead><tbody>
+    {% for u in gente %}<tr><td>{{ u.nombre }}</td>
+      <td>{% for p in prefs if p.usuario_id == u.id %}<span class="chip{{ ' s-revisada' if p.adjudicada }}">{{ p.orden }}.º {{ tmap[p.tramo_id].desde|fecha }}</span> {% else %}<span class="mudo">Sin elegir</span>{% endfor %}</td>
+      {% if plan.estado in ("sorteado", "aplicado") %}<td>{% if u.id in adjudicadas %}{{ tmap[adjudicadas[u.id]].desde|fecha }} – {{ tmap[adjudicadas[u.id]].hasta|fecha }}{% elif u.id in con_prefs %}<span class="texto-peligro">Sin plaza</span>{% else %}—{% endif %}</td>
+        <td data-valor="{{ orden.index(u.id) + 1 if u.id in orden else 999 }}">{{ (orden.index(u.id) + 1) ~ ".º" if u.id in orden else "—" }}</td>{% endif %}</tr>{% endfor %}
+    </tbody></table></div></div></section>
+  {% endif %}
+</div>
+<div class="col">
+  {% if participa %}
+  <section class="tarjeta"><div class="cab"><h2>Mis vacaciones</h2></div><div class="cuerpo">
+    {% if plan.estado == "abierto" %}
+    <form method="post" action="/vacaciones/{{ plan.id }}/preferencias"><input type="hidden" name="csrf" value="{{ csrf }}">
+      {% for i in range(1, max_pref + 1) %}<div class="campo"><label for="p{{ i }}">{{ i }}.ª preferencia</label><select id="p{{ i }}" name="pref{{ i }}"><option value="">—</option>
+        {% for t in tramos %}<option value="{{ t.id }}" {{ "selected" if mias.get(i) == t.id }}>{{ t.desde|fecha }} – {{ t.hasta|fecha }} ({{ t.plazas }} plazas)</option>{% endfor %}</select></div>{% endfor %}
+      <button class="boton primario bloque">Guardar mis preferencias</button></form>
+    {% elif mi_adjudicada %}<div class="alerta ok">{{ icono("sol") }}<div>Te ha tocado del <strong>{{ tmap[mi_adjudicada.tramo_id].desde|fecha }}</strong> al <strong>{{ tmap[mi_adjudicada.tramo_id].hasta|fecha }}</strong> (tu {{ mi_adjudicada.orden }}.ª preferencia).</div></div>
+    {% elif plan.estado in ("sorteado", "aplicado") and mias %}<div class="alerta aviso">{{ icono("aviso") }}<div>No ha quedado plaza en tus tramos: habla con gobernanza.</div></div>
+    {% elif plan.estado == "borrador" %}<p class="mudo">Gobernanza está preparando los tramos. Te avisaremos cuando puedas elegir.</p>
+    {% else %}<p class="mudo">No elegiste ningún tramo.</p>{% endif %}
+  </div></section>
+  {% endif %}
+  {% if gestiona %}
+  <section class="tarjeta"><div class="cab"><h2>Pasos</h2></div><div class="cuerpo col">
+    <form method="post" action="/vacaciones/{{ plan.id }}/abrir"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton bloque" {{ "disabled" if plan.estado != "borrador" }}>1. Abrir para que elijan</button></form>
+    <form method="post" action="/vacaciones/{{ plan.id }}/sortear" data-confirmar="El sorteo es definitivo: el orden queda guardado y se avisa a cada persona." data-boton="Sortear"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton bloque" {{ "disabled" if plan.estado != "abierto" }}>2. Sortear</button></form>
+    <form method="post" action="/vacaciones/{{ plan.id }}/aplicar" data-confirmar="Se pondrán como vacaciones aprobadas en el cuadrante de cada persona." data-boton="Pasar al cuadrante"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario bloque" {{ "disabled" if plan.estado != "sorteado" }}>3. Pasar al cuadrante</button></form>
+    {% if plan.sorteado_en %}<p class="mudo peq">Sorteado el {{ plan.sorteado_en|fecha }} a las {{ plan.sorteado_en|hora }} por {{ nombres.get(plan.sorteado_por_id, "—") }}.</p>{% endif %}
+  </div></section>
+  {% endif %}
+</div>
+</div>
+{% endif %}
+{% endblock %}

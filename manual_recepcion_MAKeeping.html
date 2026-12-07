@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de recepción</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#1d4ed8;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MAKeeping</div>
+  <div class="nav-subtitle">Recepción · versión 0.3.0</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso</a></li>
+    <li><a href="#uso">5. Uso</a></li>
+    <li><a class="sub" href="#preparar">5.1 Preparar el día</a></li>
+    <li><a class="sub" href="#recepcion">5.2 Recepción</a></li>
+    <li><a class="sub" href="#habitaciones">5.3 Habitaciones e incidencias</a></li>
+    <li><a class="sub" href="#resto">5.4 Cuadrante, ausencias, fichaje y perfil</a></li>
+    <li><a href="#parametros">6. Referencia de campos</a></li>
+    <li><a href="#ejemplos">7. Ejemplos</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de recepción</h1>
+  <div class="version">Versión 0.3.0 · Masoft.es · 31/10/2026</div>
+  <div class="tagline">Preparar el día de pisos, confirmar salidas y entradas, prioridades y habitaciones listas para vender.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p><strong>Recepción</strong> trabaja dentro de MAKeeping: dice a pisos qué salidas y llegadas hay, confirma cuándo se va un cliente (para que la camarera pueda entrar), marca las prioridades y ve qué habitaciones están listas para vender.</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128197;</div><div class="feature-text"><strong>Preparar el día</strong><span>Escribir o importar salidas, llegadas con hora y VIP.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128682;</div><div class="feature-text"><strong>Salidas</strong><span>«Ha salido»: desde ese momento la camarera puede empezar.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128273;</div><div class="feature-text"><strong>Llegadas</strong><span>Hora, si está lista, prioridad y «Entra».</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9989;</div><div class="feature-text"><strong>Listas para vender</strong><span>Vacías revisadas al momento.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Necesario</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Chrome, Edge, Firefox o Safari actuales</td><td>En el ordenador, la tableta o el móvil.</td></tr>
+  <tr><td>Dirección</td><td>La de tu empresa (p. ej. <code>https://pisos.mihotel.es</code>)</td><td>Te la da quien te invita.</td></tr>
+  <tr><td>Cuenta</td><td>Correo y contraseña de 12 caracteres o más</td><td>La pones tú con el enlace de invitación.</td></tr>
+  <tr><td>Doble factor</td><td>Aplicación de autenticación (opcional u obligatoria)</td><td>Si tu empresa lo exige para tu cuenta, lo pide al entrar.</td></tr>
+  <tr><td>Aplicación móvil</td><td>Android 8.0 o posterior</td><td>Se descarga desde <em>Mi perfil</em> y se vincula con un código QR.</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso</h2>
+<div class="flow"><div class="flow-step">Enlace de invitación</div><div class="flow-step">Contraseña</div><div class="flow-step">Protección de datos</div><div class="flow-step">Inicio</div></div>
+<ol>
+  <li>Abre el <strong>enlace de invitación</strong> que te han pasado (caduca a las 72 horas).</li>
+  <li>Escribe tu contraseña dos veces (12 caracteres o más, sin tu nombre ni tu correo).</li>
+  <li>Marca <em>He leído la información sobre protección de datos</em> y pulsa <strong>Guardar y entrar</strong>.</li>
+  <li>Las siguientes veces: la dirección de tu empresa, <strong>Iniciar sesión</strong> con tu correo y contraseña.</li>
+</ol>
+<div class="alert-info">Si tu cuenta tiene el <strong>doble factor</strong> obligatorio, después de la contraseña te pide el código de 6 cifras de tu aplicación de autenticación. Se activa en <em>Mi perfil › Verificación en dos pasos</em>.</div>
+</section>
+
+<section id="uso">
+<h2>5. Uso</h2>
+<h3 id="preparar">5.1 Preparar el día</h3>
+<ul>
+  <li><strong>Escribir salidas y llegadas</strong>: números separados por comas; en llegadas, la hora detrás (<code>102 12:30, 104</code>); y las VIP. <strong>Preparar el día</strong>.</li>
+  <li>O <strong>Importar el listado de recepción</strong> (Excel .xlsx o CSV de tu programa de reservas), con la primera fila de títulos: <em>Habitación</em> y <em>Tipo</em> (salida, llegada, salida y llegada, cliente) y, si quieres, <em>Hora</em>, <em>VIP</em> y <em>Notas</em>. Avisa de las habitaciones que no existen en MAKeeping.</li>
+  <li>Lo que no es salida ni llegada y está ocupado entra como <em>cliente</em> (repaso).</li>
+</ul>
+<h3 id="recepcion">5.2 Recepción</h3>
+<ul>
+  <li><strong>Salidas</strong>: habitación, estado y camarera. <em>Ha salido</em> cuando el cliente entrega la llave.</li>
+  <li><strong>Llegadas</strong>: hora, si está lista y prioridad. Sube la prioridad si el cliente llega antes. <em>Entra</em> cuando el cliente sube.</li>
+  <li><strong>Vacías listas para vender</strong>: limpias y revisadas.</li>
+  <li><strong>Salida o entrada no prevista</strong>: elige la habitación y <em>Ha salido</em> o <em>Entra un cliente</em>.</li>
+</ul>
+<h3 id="habitaciones">5.3 Habitaciones e incidencias</h3>
+<p>Recepción ve el plano de habitaciones y las incidencias dirigidas a recepción. Puede abrir incidencias para otros departamentos y registrar objetos olvidados.</p>
+<h3 id="resto">5.4 Cuadrante, ausencias, fichaje y perfil</h3>
+<ul>
+  <li><strong>Mi cuadrante</strong>: tu mes con cada turno (código, nombre y horas), libres, festivos y ausencias; arriba, días de trabajo, horas y libres. Solo ves lo que la gobernanza ha <em>publicado</em>. <em>Imprimir</em> lo saca en A4.</li>
+  <li><strong>Cambios comunicados</strong>: si cambian un día ya publicado, aparece con lo de antes, lo de después y el motivo, y te llega un aviso.</li>
+  <li><strong>Ausencias › Nueva solicitud</strong>: <em>Vacaciones</em>, <em>Permiso</em> (con su motivo), <em>Preferencia de librar</em> (un deseo que el optimizador intenta respetar), <em>Baja médica</em> o <em>Formación</em>; desde y hasta. Puedes <em>Anular</em> una pendiente.</li>
+  <li><strong>Cambios de turno con compañeras</strong>: <em>Proponer un cambio</em> (con quién, el día y, si quieres, el día de vuelta). Tu compañera pulsa <em>Acepto</em> o <em>No puedo</em>; después lo aprueba la gobernanza. Antes de aprobarlo, MAKeeping comprueba que nadie se queda sin su descanso legal.</li>
+  <li><strong>Vacaciones</strong>: cuando la gobernanza abre el plan del año, eliges tus tramos por orden de preferencia y pulsas <em>Guardar mis preferencias</em>. Si hay más peticiones que plazas, se sortea y el orden del sorteo queda a la vista.</li>
+</ul>
+<ul>
+  <li>Si tu cuenta <em>ficha la jornada</em>, al entrar te pregunta si quieres <strong>Fichar entrada</strong> (o <em>Ahora no</em>).</li>
+  <li>En la barra superior verás el tiempo trabajado de hoy. En <strong>Control horario</strong>: <em>Fichar entrada</em>, <em>Pausar fichaje</em>, <em>Reanudar</em> y <em>Finalizar jornada</em>, con tus jornadas (entrada, pausas, salida, trabajado).</li>
+  <li>Si te olvidaste de fichar o fichaste por error: <strong>Pedir una corrección</strong> (qué pasó, fecha y hora, motivo). La aprueba o rechaza la dirección, la gobernanta o administración de personal. Si te la proponen a ti, la aceptas o rechazas.</li>
+</ul>
+<div class="alert-info">El registro de jornada es obligatorio (art. 34.9 del Estatuto de los Trabajadores) y no se puede borrar ni modificar: las correcciones quedan anotadas aparte con su motivo. Se conserva cuatro años.</div>
+<ul>
+  <li><strong>Mi perfil</strong>: cambiar la contraseña, activar o desactivar la verificación en dos pasos y generar códigos de recuperación.</li>
+  <li><strong>Aplicación móvil</strong>: descarga de la APK, <em>Vincular un móvil con QR</em> y lista de móviles vinculados (botón <em>Desvincular</em>).</li>
+  <li><strong>Avisos</strong> (campana de la barra superior): cuadrante publicado, cambios en un día ya publicado, respuestas a tus solicitudes, cambios de turno… <em>Marcar todos como leídos</em>.</li>
+</ul>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Salidas</span></td><td><span class="badge badge-optional">opcional</span></td><td>Números separados por comas.</td></tr>
+  <tr><td><span class="param-name">Llegadas</span></td><td><span class="badge badge-optional">opcional</span></td><td>Número y, si se sabe, hora HH:MM.</td></tr>
+  <tr><td><span class="param-name">VIP</span></td><td><span class="badge badge-optional">opcional</span></td><td>Se revisan siempre y salen destacadas.</td></tr>
+  <tr><td><span class="param-name">Archivo</span></td><td><span class="badge badge-default">Excel o CSV</span></td><td>Listado del programa de reservas; separador coma o punto y coma.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos</h2>
+<h3>Preparar el día a mano</h3>
+<pre><span class="cmd">Salidas</span>          <span class="string">101, 102, 105, 203</span>
+<span class="cmd">Llegadas</span>         <span class="string">102 12:30, 104, 207 15:00</span>
+<span class="cmd">VIP</span>              <span class="string">104</span>
+<span class="cmd">Preparar el día</span>  <span class="string">37 habitaciones para hoy</span></pre>
+<h3>Cliente que llega antes</h3>
+<pre><span class="cmd">Llegadas › 102</span>  <span class="string">Prioridad: Urgente</span>
+<span class="cmd">Resultado</span>       <span class="string">Sale la primera en la hoja de la camarera</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>La importación avisa de habitaciones que no existen</td><td>Números distintos en MAKeeping.</td><td>Dirección › Hoteles y habitaciones.</td></tr>
+  <tr><td>La camarera no puede empezar una salida</td><td>Falta confirmar la salida.</td><td><em>Ha salido</em>.</td></tr>
+  <tr><td>Una habitación no está entre las listas</td><td>No está revisada o está bloqueada.</td><td>Consulta a la gobernanza.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Cada empresa (hotel o empresa de limpieza) es responsable del tratamiento de los datos de su personal; quien opera la instalación es encargado del tratamiento. MAKeeping ayuda a cumplir las normas laborales, pero las cifras del cuadrante son ajustes que cada empresa debe adaptar a <strong>su</strong> convenio.</div>
+<div class="card"><div class="card-header">Limitaciones</div><ul>
+  <li>Software libre y gratuito con licencia MIT (LICENCIA.txt).</li>
+  <li>Los minutos por tipo de habitación son una referencia para repartir la carga: no son un cronómetro ni una cuota.</li>
+  <li>Las reglas del cuadrante vienen preparadas con el convenio de hostelería de Santa Cruz de Tenerife 2025-2028; en otra provincia hay que revisar los ajustes.</li>
+  <li>El registro de jornada no se puede borrar ni modificar: las correcciones quedan anotadas aparte, con su motivo.</li>
+  <li>MAKeeping no envía correos: las invitaciones se pasan con un enlace.</li>
+</ul>
+</div>
+</section>
+
+<footer>MAKeeping · Manual de recepción · versión 0.3.0 · actualizado el 31/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

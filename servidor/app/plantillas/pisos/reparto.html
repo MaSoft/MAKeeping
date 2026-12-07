@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Reparto{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Reparto</h1><div class="sub">{{ hotel.nombre }} · {{ fecha|fecha }} · {{ servicios|length }} habitaciones con servicio</div></div>
+  <div class="fila">{% include "_selector.html" %}<a class="boton" href="/preparar?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}">Preparar el día</a></div></div>
+<div class="rejilla lateral-der">
+<div class="col">
+  <section class="tarjeta"><div class="cab"><h2>Carga de cada persona</h2>
+    <form method="post" action="/reparto/repartir" class="fila"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+      <button class="boton primario" {{ "disabled" if not dia }}>{{ icono("usuarios", "p") }} Repartir lo pendiente</button>
+      <button class="boton" name="rehacer" value="1" {{ "disabled" if not dia }} data-confirmar="Se vuelve a repartir todo lo que aún no se ha empezado." data-boton="Rehacer">Rehacer reparto</button></form></div>
+    <div class="cuerpo">
+    {% if not cargas %}{{ vacio("Marca a la derecha quién trabaja hoy en pisos y pulsa «Repartir lo pendiente».", "usuarios") }}{% endif %}
+    {% for c in cargas %}
+      <div class="carga {{ 'excede' if c.excede }}">
+        <div class="fila entre"><strong>{{ c.usuario.nombre }}</strong>
+          <span class="mudo peq">{{ c.habitaciones }} hab.{% if tope %} (tope {{ tope }}){% endif %} · {{ c.hechas }} hechas · {{ c.minutos|duracion }} de {{ c.disponible|duracion }}</span></div>
+        <div class="barra-carga" title="{{ c.pct }} % de su tiempo disponible"><span class="c{{ ([c.pct, 100]|min // 10) * 10 }}"></span></div>
+        {% if c.excede %}<div class="texto-peligro peq">Por encima de su tiempo disponible{% if tope and c.habitaciones > tope %} o del tope de habitaciones{% endif %}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <p class="mudo peq mt">Los minutos son una referencia para repartir de forma equilibrada (Ajustes), no un cronómetro. Si una habitación está peor de lo normal, la camarera lo indica y su carga sube.</p>
+    </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Habitaciones del día</h2><span class="mudo peq">{{ sin_asignar|length }} sin asignar</span></div>
+    <div class="cuerpo sin">{% if not servicios %}<div class="cuerpo">{{ vacio("Prepara primero el día (salidas y llegadas).", "calendario") }}</div>{% else %}
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Hab.</th><th>Sección</th><th>Tipo</th><th>Estado</th><th>Prioridad</th><th>Carga</th><th>Asignada a</th></tr></thead>
+      <tbody>{% for x in servicios %}{% set h = habs.get(x.habitacion_id) %}
+        <tr><td data-valor="{{ loop.index }}"><a href="/habitaciones/{{ x.habitacion_id }}">{{ h.numero if h else "?" }}</a>{% if x.vip %} <span class="chip p-alta">VIP</span>{% endif %}</td>
+          <td>{{ secciones[h.seccion_id].nombre if h and h.seccion_id in secciones else "—" }}</td>
+          <td>{{ TIPOS_SERVICIO[x.tipo] }}{% if x.hora_llegada %} <span class="mudo peq">{{ x.hora_llegada }}</span>{% endif %}</td>
+          <td><span class="chip s-{{ x.estado }}">{{ ESTADOS_SERVICIO[x.estado] }}</span>{% if x.tipo in ("salida", "salida_entrada") and not x.salida_hecha %} <span class="mudo peq" title="Recepción aún no ha confirmado la salida">⌛</span>{% endif %}</td>
+          <td data-valor="{{ x.prioridad }}">{% if x.prioridad %}<span class="chip {{ 'p-urgente' if x.prioridad == 2 else 'p-alta' }}">{{ PRIORIDADES[x.prioridad] }}</span>{% endif %}</td>
+          <td data-valor="{{ x.minutos + x.minutos_extra }}">{{ (x.minutos + x.minutos_extra)|duracion }}{% if x.minutos_extra %} <span class="chip p-alta" title="{{ x.motivo_extra }}">+{{ x.minutos_extra }}</span>{% endif %}</td>
+          <td>{% if x.estado in ("pendiente", "no_molestar", "repasar") %}
+            <form method="post" action="/servicios/{{ x.id }}/asignar" data-auto><input type="hidden" name="csrf" value="{{ csrf }}">
+              <select name="usuario" aria-label="Asignar la {{ h.numero if h else '' }}"><option value="">Sin asignar</option>
+                {% for u in plantilla %}<option value="{{ u.id }}" {{ "selected" if x.asignado_id == u.id }}>{{ u.nombre }}{{ "" if u.id in dia else " (no trabaja hoy)" }}</option>{% endfor %}
+                {% if x.asignado_id and x.asignado_id not in plantilla|map(attribute="id")|list %}<option value="{{ x.asignado_id }}" selected>{{ nombres.get(x.asignado_id) }}</option>{% endif %}
+              </select></form>
+            {% else %}{{ nombres.get(x.asignado_id, "—") }}{% endif %}</td></tr>
+      {% endfor %}</tbody></table></div>{% endif %}</div></section>
+</div>
+<form class="tarjeta" method="post" action="/reparto/personal"><div class="cab"><h2>Quién trabaja</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+  {% if not plantilla %}<p class="mudo">No hay camareras de pisos dadas de alta para este hotel (Personal).</p>{% endif %}
+  {% for u in plantilla %}
+  <div class="fila nowrap persona-dia">
+    <label class="casilla crece"><input type="checkbox" name="persona" value="{{ u.id }}" {{ "checked" if u.id in dia }}><span>{{ u.nombre }}{% if u.seccion_id and u.seccion_id in secciones %}<span class="mudo peq bloque-texto">{{ secciones[u.seccion_id].nombre }}</span>{% endif %}</span></label>
+    <input class="ancho-num" name="minutos_{{ u.id }}" inputmode="numeric" placeholder="{{ jornada }}" value="{{ dia[u.id] if u.id in dia and dia[u.id] != jornada else '' }}" aria-label="Minutos disponibles de {{ u.nombre }}" title="Minutos para habitaciones (vacío = {{ jornada }})">
+  </div>
+  {% endfor %}
+  <p class="mudo peq">Minutos para habitaciones; vacío = {{ jornada }} (Ajustes). Pon menos si sale antes o tiene media jornada.</p>
+  <div class="acciones"><button class="boton primario">Guardar</button></div>
+</div></form>
+</div>
+{% endblock %}

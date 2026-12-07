@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Hoteles y habitaciones{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Hoteles y habitaciones</h1></div></div>
+<div class="rejilla lateral-der">
+<div class="col">
+  <section class="tarjeta"><div class="cab"><h2>Hoteles</h2></div><div class="cuerpo sin">{% if not lista %}<div class="cuerpo">{{ vacio("Todavía no hay ningún hotel.", "empresa") }}</div>{% else %}
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Hotel</th><th>Dirección</th><th>Habitaciones</th><th>Estado</th></tr></thead><tbody>
+    {% for h in lista %}<tr class="clic" data-href="/admin/hoteles/{{ h.id }}"><td><a href="/admin/hoteles/{{ h.id }}">{{ h.nombre }}</a></td><td class="mudo">{{ h.direccion }}</td>
+      <td>{{ nhab.get(h.id, 0) }}</td><td>{{ "Activo" if h.activo else "Inactivo" }}</td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}</div></section>
+  <section class="tarjeta"><div class="cab"><h2>Tipos de habitación</h2></div><div class="cuerpo">
+    <p class="mudo peq">El factor ajusta la carga de referencia: 100 = normal, 150 = una suite cuesta la mitad más.</p>
+    {% if tipos %}<div class="tabla-contenedor mb"><table class="tabla"><thead><tr><th>Tipo</th><th>Factor</th><th>Camas</th></tr></thead><tbody>
+      {% for t in tipos %}<tr><td>{{ t.nombre }}</td><td>{{ t.factor }} %</td><td>{{ t.camas }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    <form class="fila" method="post" action="/admin/tipos"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="nombre" placeholder="Doble, Suite…" required maxlength="60" aria-label="Nombre del tipo" class="crece">
+      <input name="factor" class="ancho-num" value="100" inputmode="numeric" aria-label="Factor %" title="Factor %">
+      <input name="camas" class="ancho-num" value="2" inputmode="numeric" aria-label="Camas" title="Camas">
+      <button class="boton">Guardar tipo</button></form>
+    <p class="mudo peq mt-p">Si el nombre ya existe, se actualizan su factor y sus camas.</p>
+  </div></section>
+</div>
+{% if sesion.rol == "direccion" %}
+<form class="tarjeta" method="post" action="/admin/hoteles"><div class="cab"><h2>Nuevo hotel</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="n">Nombre</label><input id="n" name="nombre" required maxlength="160"></div>
+  <div class="campo"><label for="d">Dirección</label><input id="d" name="direccion" maxlength="300"></div>
+  <div class="acciones"><button class="boton primario">{{ icono("mas", "p") }} Crear</button></div>
+</div></form>
+{% endif %}
+</div>
+{% endblock %}

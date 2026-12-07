@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Revisar {{ h.numero }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/revision?hotel={{ x.hotel_id }}&fecha={{ x.fecha.isoformat() }}">Revisión</a></div>
+  <h1>Habitación {{ h.numero }}</h1><div class="sub">{{ TIPOS_SERVICIO[x.tipo] }} · hecha por {{ nombres.get(x.hecho_por_id, "—") }} a las {{ x.fin|hora }}</div></div></div>
+<form class="tarjeta" method="post" action="/revision/{{ x.id }}"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if x.observaciones %}<div class="alerta info">{{ icono("info") }}<div>Nota de la camarera: {{ x.observaciones }}</div></div>{% endif %}
+  <p class="mudo">Desmarca lo que no esté bien.</p>
+  <div class="lista-revision">{% for punto in lista %}<label class="casilla"><input type="checkbox" name="ok" value="{{ loop.index0 }}" checked><span>{{ punto }}</span></label>{% endfor %}</div>
+  <div class="campo mt"><label for="nota">Nota</label><input id="nota" name="nota" maxlength="500" placeholder="Opcional"></div>
+  <div class="acciones">
+    <button class="boton peligro" name="resultado" value="repasar">Devolver para repasar</button>
+    <button class="boton verde" name="resultado" value="correcta">{{ icono("check", "p") }} Correcta</button>
+  </div>
+</div></form>
+{% endblock %}

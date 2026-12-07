@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Incidencias{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Incidencias</h1><div class="sub">Averías, faltas y encargos a otros departamentos</div></div>
+  <div class="fila"><div class="segmentos"><a class="{{ 'activo' if estado != 'resueltas' }}" href="/incidencias">Abiertas</a><a class="{{ 'activo' if estado == 'resueltas' }}" href="/incidencias?estado=resueltas">Resueltas</a></div>
+    <a class="boton primario" href="/incidencias/nueva">{{ icono("mas", "p") }} Nueva</a></div></div>
+<section class="tarjeta"><div class="cuerpo sin">{% if not filas %}<div class="cuerpo">{{ vacio("No hay incidencias " ~ ("resueltas" if estado == "resueltas" else "abiertas") ~ ".", "herramienta") }}</div>{% else %}
+<div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Nº</th><th>Día</th><th>Dónde</th><th>Para</th><th>Qué pasa</th><th>Abrió</th><th>Estado</th></tr></thead><tbody>
+{% for i in filas %}<tr class="clic" data-href="/incidencias/{{ i.id }}">
+  <td data-valor="{{ i.numero }}"><a href="/incidencias/{{ i.id }}">{{ i.numero }}</a></td><td data-valor="{{ i.creado.isoformat() }}">{{ i.creado|fecha }} <span class="mudo peq">{{ i.creado|hora }}</span></td>
+  <td>{{ ("Hab. " ~ habs.get(i.habitacion_id, "?")) if i.habitacion_id else i.lugar }}{% if hoteles|length > 1 %} <span class="mudo peq">· {{ hoteles[i.hotel_id].nombre }}</span>{% endif %}</td>
+  <td>{{ DESTINOS[i.destino] }}</td>
+  <td>{% if i.urgente %}<span class="chip p-urgente">Urgente</span> {% endif %}{% if i.bloquea %}<span class="chip p-alta">Bloquea</span> {% endif %}{{ i.descripcion|truncate(90) }}{% if i.foto_ruta %} {{ icono("clip", "p") }}{% endif %}</td>
+  <td>{{ nombres.get(i.creado_por_id, "—") }}</td><td><span class="chip i-{{ i.estado }}">{{ ESTADOS_INCIDENCIA[i.estado] }}</span></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}</div></section>
+{% endblock %}

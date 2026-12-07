@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Ajustes{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Ajustes</h1><div class="sub">{{ tenant.nombre }}</div></div></div>
+<form method="post" action="/admin/ajustes"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="rejilla d2">
+  <section class="tarjeta"><div class="cab"><h2>Reparto</h2></div><div class="cuerpo">
+    <p class="mudo peq">Minutos de referencia por tipo de servicio, para repartir de forma equilibrada. No es un cronómetro ni una cuota.</p>
+    <div class="campos d3">{% for t, n in v.minutos.items() %}<div class="campo"><label for="m-{{ t }}">{{ TIPOS_SERVICIO[t] }}</label><input id="m-{{ t }}" name="min_{{ t }}" value="{{ n }}" inputmode="numeric"></div>{% endfor %}</div>
+    <div class="campos d2">
+      <div class="campo"><label for="jm">Minutos de habitaciones por jornada</label><input id="jm" name="jornada_minutos" value="{{ v.jornada_minutos }}" inputmode="numeric"><span class="ayuda">Sin contar office, carro ni descansos.</span></div>
+      <div class="campo"><label for="mh">Tope de habitaciones por persona</label><input id="mh" name="max_habitaciones" value="{{ v.max_habitaciones }}" inputmode="numeric"><span class="ayuda">0 = sin tope. Mira lo que diga tu convenio.</span></div>
+    </div>
+    <label class="casilla"><input type="checkbox" name="esperar_salida" value="1" {{ "checked" if v.esperar_salida }}><span>Una salida no se puede empezar hasta que recepción confirme que el cliente se ha ido</span></label>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Habitaciones vacías y revisión</h2></div><div class="cuerpo">
+    <div class="campos d2">
+      <div class="campo"><label for="dr">Repasar una vacía cada (días)</label><input id="dr" name="dias_repaso_vacia" value="{{ v.dias_repaso_vacia }}" inputmode="numeric"></div>
+      <div class="campo"><label for="da">Aviso de dejar correr el agua tras (días)</label><input id="da" name="dias_agua_vacia" value="{{ v.dias_agua_vacia }}" inputmode="numeric"><span class="ayuda">Prevención de legionela en grifos sin uso.</span></div>
+      <div class="campo"><label for="ra">Revisiones al azar por camarera y día</label><input id="ra" name="revision_azar" value="{{ v.revision_azar }}" inputmode="numeric"><span class="ayuda">Además de salidas, llegadas y VIP.</span></div>
+      <div class="campo"><label for="do">Días de custodia de objetos olvidados</label><input id="do" name="dias_objetos" value="{{ v.dias_objetos }}" inputmode="numeric"></div>
+    </div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Lista de revisión de salidas y llegadas</h2></div><div class="cuerpo">
+    <div class="campo"><label for="ls" class="sr">Lista de salidas</label><textarea id="ls" name="lista_salida" rows="9">{{ v.lista_salida|join("\n") }}</textarea><span class="ayuda">Un punto por línea.</span></div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Lista de revisión de clientes</h2></div><div class="cuerpo">
+    <div class="campo"><label for="lc" class="sr">Lista de clientes</label><textarea id="lc" name="lista_cliente" rows="9">{{ v.lista_cliente|join("\n") }}</textarea><span class="ayuda">Un punto por línea.</span></div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Reglas del cuadrante</h2></div><div class="cuerpo">
+    <p class="mudo peq">Pon las de tu convenio. Las de partida son las del convenio de hostelería de Santa Cruz de Tenerife 2025-2028.</p>
+    <div class="campos d2">
+      <div class="campo"><label for="dj">Horas mínimas entre jornadas</label><input id="dj" name="descanso_entre_jornadas_horas" value="{{ v.descanso_entre_jornadas_horas }}" inputmode="numeric"><span class="ayuda">12 h (art. 34.3 ET); menos solo si tu convenio lo permite.</span></div>
+      <div class="campo"><label for="ls2">Días libres por semana</label><input id="ls2" name="libres_semana" value="{{ v.libres_semana }}" inputmode="numeric"></div>
+      <div class="campo"><label for="ms">Máximo de días seguidos trabajando</label><input id="ms" name="max_dias_seguidos" value="{{ v.max_dias_seguidos }}" inputmode="numeric"><span class="ayuda">0 = sin tope (solo si tu convenio lo fija).</span></div>
+      <div class="campo"><label for="an">Días de antelación para publicarlo</label><input id="an" name="dias_antelacion_cuadrante" value="{{ v.dias_antelacion_cuadrante }}" inputmode="numeric"></div>
+      <div class="campo"><label for="cv">Personas del mismo puesto de vacaciones a la vez</label><input id="cv" name="cupo_vacaciones" value="{{ v.cupo_vacaciones }}" inputmode="numeric"><span class="ayuda">0 = sin límite. Solo avisa al aprobar.</span></div>
+    </div>
+    <label class="casilla mb"><input type="checkbox" name="libres_consecutivos" value="1" {{ "checked" if v.libres_consecutivos }}><span>Los días libres de la semana van seguidos</span></label>
+    <div class="campo"><label for="mp">Motivos de permiso que se pueden pedir</label><textarea id="mp" name="motivos_permiso" rows="6">{{ v.motivos_permiso|join("\n") }}</textarea><span class="ayuda">Uno por línea.</span></div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Control horario y sesión</h2></div><div class="cuerpo">
+    <label class="casilla mb"><input type="checkbox" name="control_horario" value="1" {{ "checked" if v.control_horario }}><span>Registro de jornada activo (art. 34.9 del Estatuto de los Trabajadores)</span></label>
+    <div class="campos d2">
+      <div class="campo"><label for="fa">Avisar si una jornada sigue abierta tras (horas)</label><input id="fa" name="fichaje_aviso_horas" value="{{ v.fichaje_aviso_horas }}" inputmode="numeric"></div>
+      <div class="campo"><label for="in">Cerrar la sesión tras (minutos sin uso)</label><input id="in" name="inactividad_minutos" value="{{ v.inactividad_minutos }}" inputmode="numeric"><span class="ayuda">0 = no se cierra.</span></div>
+    </div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Datos legales</h2></div><div class="cuerpo">
+    <div class="campo"><label for="zh">Hora oficial del establecimiento</label><select id="zh" name="zona">{% for k, v in ZONAS.items() %}<option value="{{ k }}" {{ "selected" if tenant.zona_horaria == k }}>{{ v }}</option>{% endfor %}</select>
+      <span class="ayuda">Decide cuándo empieza «hoy» en pisos, recepción y fichajes.</span></div>
+    <p class="mudo peq">Salen en el aviso legal y en la información de privacidad.</p>
+    <div class="campos d2">{% for c, t in legales.items() %}<div class="campo"><label for="l-{{ c }}">{{ t }}</label><input id="l-{{ c }}" name="legal_{{ c }}" value="{{ d.get(c, '') }}" maxlength="300"></div>{% endfor %}</div>
+  </div></section>
+</div>
+<div class="barra-guardar"><button class="boton primario">{{ icono("check", "p") }} Guardar ajustes</button></div>
+</form>
+{% endblock %}

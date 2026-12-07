@@ -1,0 +1,19 @@
+{% extends "plataforma/base.html" %}
+{% block titulo %}{{ t.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/plataforma">Empresas</a></div><h1>{{ t.nombre }}</h1>
+  <div class="sub">{{ TIPOS[t.tipo] }} · {{ personas }} personas · alta {{ t.creado|fecha }}</div></div>
+  <form method="post" action="/plataforma/empresas/{{ t.id }}/activa" data-confirmar="{{ '¿Desactivar la empresa? Nadie podrá entrar.' if t.activo else '¿Activar la empresa?' }}" data-boton="{{ 'Desactivar' if t.activo else 'Activar' }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="activa" value="{{ '0' if t.activo else '1' }}">
+    <button class="boton {{ 'peligro' if t.activo }}">{{ "Desactivar" if t.activo else "Activar" }}</button></form></div>
+<section class="tarjeta mb"><div class="cab"><h2>Dominios</h2></div><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Dominio</th><th>Estado</th><th>Registro TXT para verificarlo</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for d in doms %}<tr><td>{{ d.host }}{% if d.principal %} <span class="chip">Principal</span>{% endif %}</td>
+    <td><span class="chip {{ 's-revisada' if d.verificado else 's-pendiente' }}">{{ "Verificado" if d.verificado else "Sin verificar" }}</span></td>
+    <td class="peq">{% if not d.verificado %}Nombre: <code>{{ txt[d.id][0] }}</code><br>Valor: <code>{{ txt[d.id][1] }}</code>{% endif %}</td>
+    <td>{% if not d.verificado %}<form method="post" action="/plataforma/dominios/{{ d.id }}/verificar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Comprobar</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div></div></section>
+<form class="tarjeta" method="post" action="/plataforma/empresas/{{ t.id }}/dominios"><div class="cuerpo fila">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input name="dominio" required placeholder="otro.dominio.es" class="crece" aria-label="Dominio nuevo"><button class="boton">Añadir dominio</button></div></form>
+<p class="mudo peq mt">Además del TXT, el dominio debe apuntar a este servidor (registro A o CNAME) para que funcione el HTTPS.</p>
+{% endblock %}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual del superadministrador</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#1d4ed8;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MAKeeping</div>
+  <div class="nav-subtitle">Superadministrador · versión 0.3.0</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso</a></li>
+    <li><a href="#uso">5. Uso de la plataforma</a></li>
+    <li><a class="sub" href="#panel">5.1 Empresas</a></li>
+    <li><a class="sub" href="#alta">5.2 Nueva empresa</a></li>
+    <li><a class="sub" href="#dominios">5.3 Dominios y verificación</a></li>
+    <li><a class="sub" href="#activa">5.4 Activar y desactivar</a></li>
+    <li><a href="#parametros">6. Referencia de campos</a></li>
+    <li><a href="#ejemplos">7. Ejemplos</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual del superadministrador</h1>
+  <div class="version">Versión 0.3.0 · Masoft.es · 31/10/2026</div>
+  <div class="tagline">La plataforma: alta de empresas, dominios y enlaces de invitación.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>El <strong>superadministrador</strong> gestiona la plataforma de una instalación de MAKeeping: da de alta las empresas (hoteles y empresas de limpieza), sus dominios y la persona de dirección de cada una. No ve los datos de pisos de ninguna empresa. La plataforma solo responde en su propio dominio, nunca en el de una empresa.</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#127970;</div><div class="feature-text"><strong>Empresas</strong><span>Alta con tipo (hotel o externa), zona horaria y persona de dirección.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127760;</div><div class="feature-text"><strong>Dominios</strong><span>Varios por empresa; verificación con un registro TXT o al momento si es subdominio de la plataforma.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128279;</div><div class="feature-text"><strong>Invitación</strong><span>Enlace de 72 horas para la persona de dirección.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9208;</div><div class="feature-text"><strong>Activar o desactivar</strong><span>Una empresa desactivada no puede entrar; sus datos se conservan.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Necesario</th><th>Notas</th></tr>
+  <tr><td>Cuenta</td><td>La crea el instalador (último paso) o <code>makeeping.sh superadmin</code></td><td>Correo, nombre y contraseña de 12 o más caracteres.</td></tr>
+  <tr><td>Doble factor</td><td>Obligatorio</td><td>La clave se muestra al crear la cuenta: añádela a tu aplicación de autenticación.</td></tr>
+  <tr><td>Dirección</td><td><code>https://DOMINIO-DE-LA-PLATAFORMA/plataforma/login</code></td><td></td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso</h2>
+<ol>
+  <li>Entra en <code>https://DOMINIO/plataforma/login</code> con correo, contraseña y <strong>código del doble factor</strong>.</li>
+  <li>Si pierdes la contraseña o la clave del doble factor: en el servidor, <code>sudo /opt/makeeping/makeeping.sh superadmin</code> con el mismo correo y responde «s» (contraseña y doble factor nuevos).</li>
+</ol>
+</section>
+
+<section id="uso">
+<h2>5. Uso de la plataforma</h2>
+<h3 id="panel">5.1 Empresas</h3>
+<p>Lista de empresas con su tipo, sus dominios (verde: verificado; ámbar: sin verificar), estado y fecha de alta.</p>
+<h3 id="alta">5.2 Nueva empresa</h3>
+<ol>
+  <li><strong>Nombre</strong> e <strong>identificador</strong> (minúsculas y guiones, único).</li>
+  <li><strong>Tipo</strong>: hotel (se crea su primer hotel con el mismo nombre) o empresa externa de limpieza.</li>
+  <li><strong>Hora oficial</strong>: Península y Baleares, o Canarias. Decide qué es «hoy» para esa empresa.</li>
+  <li><strong>Dominio</strong> de acceso y <strong>persona de dirección</strong> (nombre y correo).</li>
+  <li>Al pulsar <strong>Crear</strong> aparece el <strong>enlace de invitación</strong>: <em>Copiar</em> y pásaselo. MAKeeping no envía correos.</li>
+</ol>
+<h3 id="dominios">5.3 Dominios y verificación</h3>
+<ul>
+  <li>En la ficha de la empresa: <em>Añadir dominio</em>.</li>
+  <li>Un <strong>subdominio de la plataforma</strong> (p. ej. <code>hotelsol.pisos.miempresa.es</code>) queda verificado al momento: el DNS es de quien instaló MAKeeping.</li>
+  <li>Cualquier otro dominio muestra el <strong>registro TXT</strong> (nombre <code>_makeeping.dominio</code> y su valor) que la empresa debe crear en su DNS; después, <strong>Comprobar</strong>.</li>
+  <li>Solo una empresa puede tener verificado un dominio. Sin verificar, la empresa no puede entrar por él ni tendrá certificado.</li>
+</ul>
+<h3 id="activa">5.4 Activar y desactivar</h3>
+<p>En la ficha de la empresa. Desactivarla impide el acceso a todo su personal; no borra nada.</p>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Nombre</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Nombre comercial (2 a 160 caracteres).</td></tr>
+  <tr><td><span class="param-name">Identificador</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Minúsculas, números y guiones; único en la plataforma.</td></tr>
+  <tr><td><span class="param-name">Tipo</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Hotel o empresa externa.</td></tr>
+  <tr><td><span class="param-name">Hora oficial</span></td><td><span class="badge badge-default">Península</span></td><td>Península y Baleares (Europe/Madrid) o Canarias (Atlantic/Canary).</td></tr>
+  <tr><td><span class="param-name">Dominio</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Dirección por la que entra su personal.</td></tr>
+  <tr><td><span class="param-name">Persona de dirección · Su correo</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Recibe el enlace de invitación (72 horas).</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos</h2>
+<h3>Hotel en la misma instalación, sin DNS propio</h3>
+<pre><span class="cmd">Nueva empresa</span>         <span class="string">Hotel Sol · hotel-sol · Hotel · Canarias</span>
+<span class="cmd">Dominio</span>               <span class="string">hotelsol.pisos.miempresa.es (verificado al momento)</span>
+<span class="cmd">Persona de dirección</span>  <span class="string">Marta Díaz · direccion@hotelsol.es</span>
+<span class="cmd">Enlace de invitación</span>  <span class="string">Copiar y enviárselo</span></pre>
+<h3>Empresa con su propio dominio</h3>
+<pre><span class="cmd">Añadir dominio</span>  <span class="string">pisos.limpiezasteide.es</span>
+<span class="cmd">Su DNS</span>          <span class="string">TXT _makeeping.pisos.limpiezasteide.es = makeeping-verificacion=…</span>
+<span class="cmd">Su DNS</span>          <span class="string">CNAME pisos.limpiezasteide.es → dominio de la plataforma</span>
+<span class="cmd">Comprobar</span>       <span class="string">Verificado</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>«Ese dominio ya es de otra empresa»</td><td>Otra empresa lo tiene verificado.</td><td>Usa otro dominio.</td></tr>
+  <tr><td>Comprobar dice que no existe el registro</td><td>El TXT aún no está o no se ha propagado.</td><td>Revisa el nombre y el valor; vuelve a probar en unos minutos.</td></tr>
+  <tr><td>El enlace de invitación no abre</td><td>El dominio no apunta al servidor, no está verificado o caducó.</td><td>Revisa DNS y verificación; la dirección puede generar otro desde Personal.</td></tr>
+  <tr><td>Perdí el doble factor</td><td>—</td><td><code>makeeping.sh superadmin</code> con el mismo correo.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Cada empresa (hotel o empresa de limpieza) es responsable del tratamiento de los datos de su personal; quien opera la instalación es encargado del tratamiento. MAKeeping ayuda a cumplir las normas laborales, pero las cifras del cuadrante son ajustes que cada empresa debe adaptar a <strong>su</strong> convenio.</div>
+<div class="card"><div class="card-header">Limitaciones</div><ul>
+  <li>Software libre y gratuito con licencia MIT (LICENCIA.txt).</li>
+  <li>Los minutos por tipo de habitación son una referencia para repartir la carga: no son un cronómetro ni una cuota.</li>
+  <li>Las reglas del cuadrante vienen preparadas con el convenio de hostelería de Santa Cruz de Tenerife 2025-2028; en otra provincia hay que revisar los ajustes.</li>
+  <li>El registro de jornada no se puede borrar ni modificar: las correcciones quedan anotadas aparte, con su motivo.</li>
+  <li>MAKeeping no envía correos: las invitaciones se pasan con un enlace.</li>
+</ul>
+</div>
+</section>
+
+<footer>MAKeeping · Manual del superadministrador · versión 0.3.0 · actualizado el 31/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

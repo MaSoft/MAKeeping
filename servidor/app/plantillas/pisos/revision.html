@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Revisión{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Revisión</h1><div class="sub">{{ hotel.nombre }} · {{ fecha|fecha }}</div></div>
+  <div class="fila">{% include "_selector.html" %}
+    <a class="boton" href="/revision?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}{{ '' if todas else '&todas=1' }}">{{ "Solo las que tocan" if todas else "Ver todas las hechas" }}</a></div></div>
+<section class="tarjeta mb"><div class="cab"><h2>Pendientes de revisar</h2><span class="mudo peq">Salidas, llegadas, VIP y las sorteadas</span></div>
+  <div class="cuerpo sin">{% if not servicios %}<div class="cuerpo">{{ vacio("No hay habitaciones esperando revisión.", "check") }}</div>{% else %}
+  <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Hab.</th><th>Tipo</th><th>Hecha por</th><th>Hora</th><th>Nota</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for x in servicios %}{% set h = habs.get(x.habitacion_id) %}
+    <tr class="clic" data-href="/revision/{{ x.id }}"><td><strong>{{ h.numero }}</strong>{% if x.vip %} <span class="chip p-alta">VIP</span>{% endif %}</td><td>{{ TIPOS_SERVICIO[x.tipo] }}</td>
+      <td>{{ nombres.get(x.hecho_por_id, "—") }}</td><td>{{ x.fin|hora }}</td><td class="mudo">{{ x.observaciones }}</td>
+      <td><a class="boton p primario" href="/revision/{{ x.id }}">Revisar</a></td></tr>
+  {% endfor %}</tbody></table></div>{% endif %}</div></section>
+{% if revisadas %}
+<section class="tarjeta"><div class="cab"><h2>Revisadas este día</h2></div><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Hab.</th><th>Resultado</th><th>Revisó</th><th>Hora</th><th>Fallos</th></tr></thead><tbody>
+  {% for r, x in revisadas %}<tr><td>{{ habs[x.habitacion_id].numero if x.habitacion_id in habs else "?" }}</td>
+    <td><span class="chip {{ 's-revisada' if r.resultado == 'correcta' else 's-repasar' }}">{{ "Correcta" if r.resultado == "correcta" else "A repasar" }}</span></td>
+    <td>{{ nombres.get(r.revisor_id, "—") }}</td><td>{{ r.creado|hora }}</td><td class="mudo">{{ r.fallos|join(", ") }}{{ (" · " ~ r.nota) if r.nota }}</td></tr>{% endfor %}
+  </tbody></table></div></div></section>
+{% endif %}
+{% endblock %}

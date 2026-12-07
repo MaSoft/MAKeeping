@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Habitaciones{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Habitaciones</h1><div class="sub">{{ hotel.nombre }} · {{ fecha|fecha }}</div></div>
+  <div class="fila">{% include "_selector.html" %}
+    {% if sesion.rol in ROLES_RECEPCION %}<a class="boton" href="/preparar?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}">{{ icono("calendario", "p") }} Preparar el día</a>{% endif %}</div></div>
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Hechas</div><div class="valor">{{ cuenta.hechas }}/{{ cuenta.total }}</div></div>
+  <div class="kpi {{ 'naranja' if cuenta.salidas_pend }}"><div class="etiqueta">Salidas sin confirmar</div><div class="valor">{{ cuenta.salidas_pend }}</div><div class="detalle">de {{ cuenta.salidas }} salidas</div></div>
+  <div class="kpi"><div class="etiqueta">Llegadas</div><div class="valor">{{ cuenta.llegadas }}</div></div>
+  <a class="kpi {{ 'naranja' if cuenta.revisar }}" href="/revision?hotel={{ hotel.id }}"><div class="etiqueta">Por revisar</div><div class="valor">{{ cuenta.revisar }}</div></a>
+  <a class="kpi {{ 'rojo' if cuenta.sin_asignar }}" href="/reparto?hotel={{ hotel.id }}"><div class="etiqueta">Sin asignar</div><div class="valor">{{ cuenta.sin_asignar }}</div></a>
+  <div class="kpi verde"><div class="etiqueta">Vacías listas</div><div class="valor">{{ cuenta.listas }}</div></div>
+  <div class="kpi {{ 'rojo' if cuenta.fuera_orden }}"><div class="etiqueta">Fuera de orden</div><div class="valor">{{ cuenta.fuera_orden }}</div></div>
+</div>
+{% if not plantas %}
+  {{ vacio("Este hotel aún no tiene habitaciones. Dalas de alta en Hoteles y habitaciones.", "inicio") }}
+{% else %}
+<div class="leyenda-pisos">
+  <span><i class="hab-muestra ocupada limpia"></i>Ocupada</span><span><i class="hab-muestra vacia sucia"></i>Vacía sucia</span>
+  <span><i class="hab-muestra vacia en_curso"></i>En limpieza</span><span><i class="hab-muestra vacia limpia"></i>Limpia sin revisar</span>
+  <span><i class="hab-muestra vacia revisada"></i>Lista</span><span><i class="hab-muestra bloq"></i>Bloqueada</span>
+  <span class="mudo">S salida · L llegada · C cliente · V vacía · ⌛ el cliente no ha salido</span>
+</div>
+{% for nombre, lista in plantas %}
+<section class="tarjeta mb"><div class="cab"><h2>{{ nombre }}</h2><span class="mudo peq">{{ lista|length }} habitaciones</span></div>
+  <div class="cuerpo"><div class="rejilla-habs">{% for h, x in lista %}{% include "pisos/_hab.html" %}{% endfor %}</div></div></section>
+{% endfor %}
+{% endif %}
+{% endblock %}

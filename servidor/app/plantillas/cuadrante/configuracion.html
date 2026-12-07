@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Turnos y cobertura{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/cuadrante?hotel={{ hotel.id }}&depto={{ depto }}">Cuadrante</a></div><h1>Turnos, cobertura y festivos</h1>
+  <div class="sub">{{ hotel.nombre }}</div></div>
+  {% if hoteles|length > 1 %}<form method="get" data-auto><input type="hidden" name="depto" value="{{ depto }}"><select name="hotel" aria-label="Hotel">{% for x in hoteles %}<option value="{{ x.id }}" {{ "selected" if x.id == hotel.id }}>{{ x.nombre }}</option>{% endfor %}</select></form>{% endif %}</div>
+
+<section class="tarjeta mb"><div class="cab"><h2>Turnos</h2><span class="mudo peq">Los de toda la empresa. Un turno partido lleva dos tramos.</span></div>
+  <div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Código</th><th>Nombre</th><th>Inicio</th><th>Fin</th><th>2.º tramo</th><th>Color</th><th>Horas</th><th>Activo</th><th data-ordenar="no"></th></tr></thead>
+    <tbody>{% for t in turnos %}<tr>
+      <td><form id="t-{{ t.id }}" method="post" action="/cuadrante/turnos"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ t.id }}"></form>
+        <input form="t-{{ t.id }}" name="codigo" value="{{ t.codigo }}" class="ancho-codigo" maxlength="4" aria-label="Código"></td>
+      <td><input form="t-{{ t.id }}" name="nombre" value="{{ t.nombre }}" maxlength="40" aria-label="Nombre"></td>
+      <td><input form="t-{{ t.id }}" name="inicio" type="time" value="{{ t.inicio }}" aria-label="Inicio"></td>
+      <td><input form="t-{{ t.id }}" name="fin" type="time" value="{{ t.fin }}" aria-label="Fin"></td>
+      <td class="nowrap"><input form="t-{{ t.id }}" name="inicio2" type="time" value="{{ t.inicio2 }}" aria-label="Inicio del 2.º tramo"> <input form="t-{{ t.id }}" name="fin2" type="time" value="{{ t.fin2 }}" aria-label="Fin del 2.º tramo"></td>
+      <td><select form="t-{{ t.id }}" name="color" aria-label="Color">{% for c in colores %}<option value="{{ c }}" {{ "selected" if t.color == c }}>{{ c|capitalize }}</option>{% endfor %}</select></td>
+      <td>{{ "%g"|format((minutos(t) / 60)|round(1)) }} h</td>
+      <td><input form="t-{{ t.id }}" type="checkbox" name="activo" value="1" {{ "checked" if t.activo }} aria-label="Activo"></td>
+      <td><button form="t-{{ t.id }}" class="boton p">Guardar</button></td></tr>{% endfor %}
+      <tr class="fila-nueva"><td><form id="t-nuevo" method="post" action="/cuadrante/turnos"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+        <input form="t-nuevo" name="codigo" class="ancho-codigo" maxlength="4" placeholder="P" aria-label="Código del turno nuevo"></td>
+        <td><input form="t-nuevo" name="nombre" maxlength="40" placeholder="Partido" aria-label="Nombre del turno nuevo"></td>
+        <td><input form="t-nuevo" name="inicio" type="time" aria-label="Inicio"></td><td><input form="t-nuevo" name="fin" type="time" aria-label="Fin"></td>
+        <td class="nowrap"><input form="t-nuevo" name="inicio2" type="time" aria-label="Inicio del 2.º tramo"> <input form="t-nuevo" name="fin2" type="time" aria-label="Fin del 2.º tramo"></td>
+        <td><select form="t-nuevo" name="color" aria-label="Color">{% for c in colores %}<option value="{{ c }}">{{ c|capitalize }}</option>{% endfor %}</select></td>
+        <td></td><td></td><td><button form="t-nuevo" class="boton p primario">{{ icono("mas", "p") }} Añadir</button></td></tr>
+    </tbody></table></div></div></section>
+
+<form class="tarjeta mb" method="post" action="/cuadrante/cobertura"><div class="cab"><h2>Cobertura mínima</h2>
+  {% if deptos|length > 1 %}<nav class="segmentos" aria-label="Departamento">{% for k, v in deptos.items() %}<a href="/cuadrante/configuracion?hotel={{ hotel.id }}&depto={{ k }}" class="{{ 'activo' if depto == k }}">{{ v }}</a>{% endfor %}</nav>{% endif %}</div>
+  <div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="depto" value="{{ depto }}">
+  <p class="mudo peq">Cuántas personas de cada puesto hacen falta en cada turno, por día de la semana. Deja vacío lo que no haga falta: ese puesto no hará ese turno.</p>
+  <div class="tabla-contenedor"><table class="tabla matriz">
+    <thead><tr><th data-ordenar="no">Puesto</th><th data-ordenar="no">Turno</th>{% for n in NOMBRES_DIA %}<th data-ordenar="no">{{ n[:3] }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for rol in roles %}{% for t in turnos if t.activo %}<tr>
+      <td>{% if loop.first %}<strong>{{ NOMBRES_ROL[rol] }}</strong>{% endif %}</td><td><span class="turno-c c-{{ t.color }}">{{ t.codigo }}</span> {{ t.nombre }}</td>
+      {% for ds in range(7) %}<td><input class="ancho-mini" name="c|{{ rol }}|{{ t.id }}|{{ ds }}" value="{{ cob.get((rol, t.id, ds), '') or '' }}" inputmode="numeric" aria-label="{{ NOMBRES_ROL[rol] }}, {{ t.nombre }}, {{ NOMBRES_DIA[ds] }}"></td>{% endfor %}
+    </tr>{% endfor %}{% endfor %}</tbody></table></div>
+  <div class="acciones"><button class="boton primario">Guardar cobertura</button></div>
+</div></form>
+
+<section class="tarjeta"><div class="cab"><h2>Festivos {{ anio }}</h2>
+  <div class="fila nowrap"><a class="boton p" href="?hotel={{ hotel.id }}&depto={{ depto }}&anio={{ anio - 1 }}" aria-label="Año anterior">{{ icono("izquierda", "p") }}</a><a class="boton p" href="?hotel={{ hotel.id }}&depto={{ depto }}&anio={{ anio + 1 }}" aria-label="Año siguiente">{{ icono("derecha", "p") }}</a></div></div>
+  <div class="cuerpo">
+  <p class="mudo peq">Calendario laboral del centro (art. 34.6 del Estatuto de los Trabajadores). Trabajar un festivo cuenta como día a compensar.</p>
+  {% if fest %}<div class="lista-festivos">{% for x in fest %}<div class="fila nowrap festivo-fila"><span class="crece"><strong>{{ x.fecha|fecha }}</strong> {{ NOMBRES_DIA[x.fecha.weekday()] }} · {{ x.nombre }}</span>
+    <form method="post" action="/cuadrante/festivos/{{ x.id }}/quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono pequeno" title="Quitar" aria-label="Quitar {{ x.nombre }}">{{ icono("x", "p") }}</button></form></div>{% endfor %}</div>
+  {% else %}<p class="mudo">Sin festivos en {{ anio }}.</p>{% endif %}
+  <div class="fila mt">
+    <form class="fila" method="post" action="/cuadrante/festivos"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}">
+      <input type="date" name="fecha" required aria-label="Fecha"><input name="nombre" required maxlength="80" placeholder="Día de Canarias" aria-label="Nombre del festivo"><button class="boton">{{ icono("mas", "p") }} Añadir</button></form>
+    <form method="post" action="/cuadrante/festivos"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="anio" value="{{ anio }}">
+      <button class="boton" name="nacionales" value="1">Añadir los nacionales de fecha fija de {{ anio }}</button></form>
+  </div>
+</div></section>
+{% endblock %}

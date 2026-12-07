@@ -1,0 +1,10 @@
+# Lo que NO entra en la imagen (docker build servidor, al construir el paquete de INSTALL). Instalación limpia:
+# nada de la demostración ni de las pruebas; sin ello, los .bak de estaticos/ se servirían.
+**/*.bak
+**/__pycache__
+.pytest_cache
+.ruff_cache
+tests
+almacen
+.env
+scripts/demo*.py

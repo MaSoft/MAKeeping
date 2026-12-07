@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de gobernanta y subgobernanta</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#1d4ed8;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MAKeeping</div>
+  <div class="nav-subtitle">Gobernanza · versión 0.3.0</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso</a></li>
+    <li><a href="#dia">5. El día de pisos</a></li>
+    <li><a class="sub" href="#inicio">5.1 Inicio</a></li>
+    <li><a class="sub" href="#habitaciones">5.2 Habitaciones</a></li>
+    <li><a class="sub" href="#preparar">5.3 Preparar el día</a></li>
+    <li><a class="sub" href="#reparto">5.4 Reparto</a></li>
+    <li><a class="sub" href="#revision">5.5 Revisión</a></li>
+    <li><a class="sub" href="#hoja">5.6 Mi hoja</a></li>
+    <li><a href="#equipo">6. El equipo</a></li>
+    <li><a class="sub" href="#configuracion">6.1 Turnos, cobertura y festivos</a></li>
+    <li><a class="sub" href="#cuadrante">6.2 Cuadrante del mes</a></li>
+    <li><a class="sub" href="#ausencias">6.3 Ausencias y cambios de turno</a></li>
+    <li><a class="sub" href="#vacaciones">6.4 Plan de vacaciones</a></li>
+    <li><a class="sub" href="#carga">6.5 Carga de trabajo</a></li>
+    <li><a class="sub" href="#resto">6.6 Incidencias, objetos, fichaje y perfil</a></li>
+    <li><a href="#parametros">7. Referencia de campos</a></li>
+    <li><a href="#ejemplos">8. Ejemplos</a></li>
+    <li><a href="#problemas">9. Resolución de problemas</a></li>
+    <li><a href="#legal">10. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de gobernanta y subgobernanta</h1>
+  <div class="version">Versión 0.3.0 · Masoft.es · 31/10/2026</div>
+  <div class="tagline">Organizar pisos: preparar el día, repartir, revisar, cuadrante con optimizador, ausencias, vacaciones e informe de carga.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>Este manual es para la <strong>gobernanta</strong> y la <strong>subgobernanta</strong> (la dirección puede hacer lo mismo). Cubre el día de pisos —preparar, repartir, revisar— y el equipo: cuadrante mensual, ausencias, cambios de turno, vacaciones e informe de carga. La gobernanta además da de alta a su equipo y configura los hoteles.</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#9878;</div><div class="feature-text"><strong>Reparto por carga</strong><span>Bloques seguidos por planta, con tope y la carga de cada persona a la vista.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9989;</div><div class="feature-text"><strong>Revisión</strong><span>Salidas, VIP y una al azar por camarera; devolver para repasar con nota.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128467;</div><div class="feature-text"><strong>Cuadrante</strong><span>Optimizar el descanso, comprobar la ley y la cobertura, publicar y cambiar con motivo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128172;</div><div class="feature-text"><strong>Ausencias</strong><span>Aprobar o rechazar viendo cómo queda la cobertura; cambios de turno comprobados.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127965;</div><div class="feature-text"><strong>Vacaciones</strong><span>Plan del año con tramos, plazas y sorteo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128200;</div><div class="feature-text"><strong>Carga</strong><span>Informe trimestral para el Comité de Seguridad y Salud.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Necesario</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Chrome, Edge, Firefox o Safari actuales</td><td>En el ordenador, la tableta o el móvil.</td></tr>
+  <tr><td>Dirección</td><td>La de tu empresa (p. ej. <code>https://pisos.mihotel.es</code>)</td><td>Te la da quien te invita.</td></tr>
+  <tr><td>Cuenta</td><td>Correo y contraseña de 12 caracteres o más</td><td>La pones tú con el enlace de invitación.</td></tr>
+  <tr><td>Doble factor</td><td>Aplicación de autenticación (opcional u obligatoria)</td><td>Si tu empresa lo exige para tu cuenta, lo pide al entrar.</td></tr>
+  <tr><td>Aplicación móvil</td><td>Android 8.0 o posterior</td><td>Se descarga desde <em>Mi perfil</em> y se vincula con un código QR.</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso</h2>
+<div class="flow"><div class="flow-step">Enlace de invitación</div><div class="flow-step">Contraseña</div><div class="flow-step">Protección de datos</div><div class="flow-step">Inicio</div></div>
+<ol>
+  <li>Abre el <strong>enlace de invitación</strong> que te han pasado (caduca a las 72 horas).</li>
+  <li>Escribe tu contraseña dos veces (12 caracteres o más, sin tu nombre ni tu correo).</li>
+  <li>Marca <em>He leído la información sobre protección de datos</em> y pulsa <strong>Guardar y entrar</strong>.</li>
+  <li>Las siguientes veces: la dirección de tu empresa, <strong>Iniciar sesión</strong> con tu correo y contraseña.</li>
+</ol>
+<div class="alert-info">Si tu cuenta tiene el <strong>doble factor</strong> obligatorio, después de la contraseña te pide el código de 6 cifras de tu aplicación de autenticación. Se activa en <em>Mi perfil › Verificación en dos pasos</em>.</div>
+</section>
+
+<section id="dia">
+<h2>5. El día de pisos</h2>
+<div class="flow"><div class="flow-step">Preparar el día</div><div class="flow-step">Quién trabaja</div><div class="flow-step">Repartir</div><div class="flow-step">Mi hoja (camareras)</div><div class="flow-step">Revisión</div><div class="flow-step">Lista para vender</div></div>
+<h3 id="inicio">5.1 Inicio</h3>
+<p>Carga del equipo hoy, quién trabaja, próximas ausencias y solicitudes por resolver.</p>
+<h3 id="habitaciones">5.2 Habitaciones</h3>
+<ul>
+  <li>Plano por plantas con el estado de cada habitación (ocupada o vacía; sucia, limpia o revisada; bloqueada).</li>
+  <li>Ficha de la habitación: últimos servicios, incidencias, <strong>Corregir el estado</strong> (ocupación y limpieza), <strong>Bloqueo</strong> (fuera de servicio o fuera de orden, con motivo) y <strong>notas fijas</strong> que ve siempre la camarera.</li>
+</ul>
+<h3 id="preparar">5.3 Preparar el día</h3>
+<p>Igual que recepción: ver <code>manual_recepcion_MAKeeping.html</code>. Las vacías entran solas cada N días y avisan de dejar correr el agua si llevan más de M sin uso.</p>
+<h3 id="reparto">5.4 Reparto</h3>
+<ul>
+  <li><strong>Quién trabaja</strong>: sale del cuadrante publicado; puedes cambiarlo y, a quien tenga jornada reducida, ponerle sus minutos. <em>Guardar</em>.</li>
+  <li><strong>Repartir lo pendiente</strong>: asigna lo que falta por carga de referencia, en bloques seguidos por planta o sección y respetando el tope. <strong>Rehacer reparto</strong> vuelve a empezar.</li>
+  <li>En la tabla puedes cambiar a quién va cada habitación y su prioridad (normal, preferente, urgente).</li>
+  <li><strong>Carga de cada persona</strong>: minutos de referencia asignados frente a su jornada.</li>
+</ul>
+<h3 id="revision">5.5 Revisión</h3>
+<ul>
+  <li><strong>Pendientes de revisar</strong>: salidas, VIP y una al azar por camarera, ya hechas.</li>
+  <li>Al abrir una: la lista de revisión (salida o cliente). <strong>Correcta</strong> la deja revisada y lista para vender; <strong>Devolver para repasar</strong> (con nota) la vuelve a la hoja de la camarera.</li>
+  <li><strong>Revisadas este día</strong>: resultado, quién revisó y los fallos anotados.</li>
+</ul>
+<h3 id="hoja">5.6 Mi hoja</h3>
+<p>Si también haces habitaciones, tu hoja funciona como la de las camareras (ver <code>manual_personal_MAKeeping.html</code>).</p>
+</section>
+
+<section id="equipo">
+<h2>6. El equipo</h2>
+<h3 id="configuracion">6.1 Turnos, cobertura y festivos</h3>
+<ul>
+  <li><strong>Turnos</strong>: código, nombre, inicio, fin, <em>2.º tramo</em> (turno partido), color y activo. De partida: M Mañana 08:00–16:00, T Tarde 15:00–23:00 y N Noche 23:00–07:00.</li>
+  <li><strong>Cobertura mínima</strong>: cuántas personas de cada puesto hacen falta en cada turno.</li>
+  <li><strong>Festivos</strong>: <em>Añadir los nacionales de fecha fija</em> del año y, a mano, los autonómicos y locales.</li>
+</ul>
+<h3 id="cuadrante">6.2 Cuadrante del mes</h3>
+<ul>
+  <li>Una fila por persona y una columna por día, con horas, libres, fines de semana y festivos del mes.</li>
+  <li>Toca una casilla para poner un turno, un libre o una ausencia, o <em>Dejar sin asignar</em>.</li>
+  <li><strong>Optimizar</strong>: busca el reparto de turnos con el mayor descanso posible —fines de semana libres repartidos con justicia, libres juntos, deseos de librar, pocos cambios de turno— cumpliendo antes las reglas legales y después la cobertura. Con <em>Respetar lo que he puesto a mano</em> no toca tus casillas.</li>
+  <li><strong>Comprobación legal y de cobertura</strong>: descanso entre jornadas, libres por semana y seguidos, horas de contrato y faltas de personal. Si falta gente, sale como falta de personal, nunca como un cuadrante que incumple.</li>
+  <li><strong>Publicar</strong>: cada persona recibe un aviso y ya ve su mes. <strong>Imprimir</strong> lo saca en A4 apaisado para exponerlo (art. 22 del convenio de Tenerife: copia a la representación del personal).</li>
+  <li>Cambiar un día ya publicado pide un <strong>motivo del cambio</strong>; queda comunicado por escrito y la persona recibe un aviso.</li>
+</ul>
+<h3 id="ausencias">6.3 Ausencias y cambios de turno</h3>
+<ul>
+  <li><strong>Por resolver</strong>: cada solicitud muestra cómo queda la cobertura esos días. <em>Aprobar</em> la pone en el cuadrante (la preferencia de librar solo se tiene en cuenta al optimizar); <em>Rechazar</em> con respuesta.</li>
+  <li>Si se supera el máximo de personas del mismo puesto de vacaciones a la vez, avisa antes de aprobar.</li>
+  <li><strong>Cambios de turno</strong> aceptados por la compañera: <em>Aprobar</em> o <em>Denegar</em>. MAKeeping lo simula antes y no deja aprobar uno que deje a alguien sin su descanso legal.</li>
+</ul>
+<h3 id="vacaciones">6.4 Plan de vacaciones</h3>
+<div class="flow"><div class="flow-step">Crear el plan</div><div class="flow-step">Tramos y plazas</div><div class="flow-step">Abrir para que elijan</div><div class="flow-step">Sortear</div><div class="flow-step">Pasar al cuadrante</div></div>
+<ul>
+  <li><strong>Crear el plan</strong> del año y añadir sus <strong>tramos</strong> (nombre, días y plazas).</li>
+  <li><strong>1. Abrir para que elijan</strong>: cada persona ordena sus preferencias.</li>
+  <li><strong>2. Sortear</strong>: si un tramo tiene más peticiones que plazas, decide un sorteo; el orden queda guardado y a la vista.</li>
+  <li><strong>3. Pasar al cuadrante</strong>: lo adjudicado entra como vacaciones.</li>
+</ul>
+<div class="alert-info">El convenio de hostelería de Santa Cruz de Tenerife (art. 27) prevé el calendario de vacaciones en noviembre y diciembre, con cupos y sorteo cuando coinciden.</div>
+<h3 id="carga">6.5 Carga de trabajo</h3>
+<ul>
+  <li>Solo dirección, gobernanta y la delegada o delegado de prevención. Por trimestre; <em>Imprimir</em>.</li>
+  <li><strong>Por persona</strong>: días, habitaciones, media y máximo por día, salidas, clientes, llegadas, carga media, días por encima de la jornada o del tope y veces que pidió más tiempo.</li>
+  <li><strong>Medición de tiempos</strong>: por tipo de servicio y de habitación, mediana y el 75 % frente a la referencia actual. Solo agregada y con 10 o más mediciones: nunca el tiempo de una persona concreta.</li>
+</ul>
+<div class="alert-info">Sirve para el análisis trimestral de la carga de las camareras de pisos que el convenio de Tenerife encarga al Comité de Seguridad y Salud.</div>
+<h3 id="resto">6.6 Incidencias, objetos, fichaje y perfil</h3>
+<p>Como el resto del personal (ver <code>manual_personal_MAKeeping.html</code>); la gobernanza ve todas las incidencias. La gobernanta gestiona además el control horario del equipo (ver <code>manual_direccion_MAKeeping.html</code>).</p>
+</section>
+
+<section id="parametros">
+<h2>7. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Turno · Código</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Una o dos letras que salen en la casilla (M, T, N, P…).</td></tr>
+  <tr><td><span class="param-name">Inicio · Fin · 2.º tramo</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Horas del turno; el 2.º tramo es para turnos partidos.</td></tr>
+  <tr><td><span class="param-name">Cobertura mínima</span></td><td><span class="badge badge-optional">opcional</span></td><td>Personas por puesto y turno; la usa el optimizador y la comprobación.</td></tr>
+  <tr><td><span class="param-name">Motivo del cambio</span></td><td><span class="badge badge-default">obligatorio en publicado</span></td><td>Queda en «Cambios comunicados» de la persona.</td></tr>
+  <tr><td><span class="param-name">Tramo de vacaciones · Plazas</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Cuántas personas pueden disfrutar ese tramo.</td></tr>
+  <tr><td><span class="param-name">Prioridad</span></td><td><span class="badge badge-default">Normal</span></td><td>Normal, Preferente o Urgente; el reparto y la hoja las ordenan.</td></tr>
+  <tr><td><span class="param-name">Nota al devolver</span></td><td><span class="badge badge-optional">opcional</span></td><td>Lo que hay que repasar; la ve la camarera.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>8. Ejemplos</h2>
+<h3>Mañana con una camarera menos</h3>
+<pre><span class="cmd">Reparto › Quién trabaja</span>  <span class="string">Quitar a Ana (baja) · Guardar</span>
+<span class="cmd">Repartir lo pendiente</span>    <span class="string">Las de Ana pasan a quien tiene menos carga</span>
+<span class="cmd">Carga de cada persona</span>    <span class="string">Revisar que nadie supera su jornada</span></pre>
+<h3>Cambiar un día publicado</h3>
+<pre><span class="cmd">Cuadrante › casilla</span>  <span class="string">Elena, día 14: T → L</span>
+<span class="cmd">Motivo del cambio</span>    <span class="string">Cambio pedido por la trabajadora</span>
+<span class="cmd">Resultado</span>            <span class="string">Elena recibe el aviso; queda en sus Cambios comunicados</span></pre>
+</section>
+
+<section id="problemas">
+<h2>9. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>El optimizador deja días sin cubrir</td><td>No hay gente suficiente cumpliendo la ley.</td><td>Es una falta de personal: refuerza o cambia la cobertura.</td></tr>
+  <tr><td>Todos libran el mismo día al cambiar de mes</td><td>Lo puesto a mano en los días de contexto.</td><td>Optimiza el mes completo o revisa lo puesto a mano.</td></tr>
+  <tr><td>No puedo aprobar un cambio de turno</td><td>Dejaría a alguien sin descanso legal.</td><td>Proponed otro día.</td></tr>
+  <tr><td>Una salida no se puede empezar</td><td>Recepción aún no ha confirmado la salida.</td><td>Recepción › Ha salido.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>10. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Cada empresa (hotel o empresa de limpieza) es responsable del tratamiento de los datos de su personal; quien opera la instalación es encargado del tratamiento. MAKeeping ayuda a cumplir las normas laborales, pero las cifras del cuadrante son ajustes que cada empresa debe adaptar a <strong>su</strong> convenio.</div>
+<div class="card"><div class="card-header">Limitaciones</div><ul>
+  <li>Software libre y gratuito con licencia MIT (LICENCIA.txt).</li>
+  <li>Los minutos por tipo de habitación son una referencia para repartir la carga: no son un cronómetro ni una cuota.</li>
+  <li>Las reglas del cuadrante vienen preparadas con el convenio de hostelería de Santa Cruz de Tenerife 2025-2028; en otra provincia hay que revisar los ajustes.</li>
+  <li>El registro de jornada no se puede borrar ni modificar: las correcciones quedan anotadas aparte, con su motivo.</li>
+  <li>MAKeeping no envía correos: las invitaciones se pasan con un enlace.</li>
+</ul>
+</div>
+</section>
+
+<footer>MAKeeping · Manual de gobernanta y subgobernanta · versión 0.3.0 · actualizado el 31/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

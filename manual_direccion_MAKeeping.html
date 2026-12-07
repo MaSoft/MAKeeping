@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de dirección</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#1d4ed8;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MAKeeping</div>
+  <div class="nav-subtitle">Dirección · versión 0.3.0</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso y puesta en marcha</a></li>
+    <li><a href="#uso">5. Uso</a></li>
+    <li><a class="sub" href="#hoteles">5.1 Hoteles y habitaciones</a></li>
+    <li><a class="sub" href="#personal">5.2 Personal</a></li>
+    <li><a class="sub" href="#ajustes">5.3 Ajustes</a></li>
+    <li><a class="sub" href="#jornada">5.4 Control horario del equipo</a></li>
+    <li><a class="sub" href="#actividad">5.5 Actividad</a></li>
+    <li><a class="sub" href="#resto">5.6 Lo demás</a></li>
+    <li><a href="#parametros">6. Referencia de ajustes</a></li>
+    <li><a href="#ejemplos">7. Ejemplos</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de dirección</h1>
+  <div class="version">Versión 0.3.0 · Masoft.es · 31/10/2026</div>
+  <div class="tagline">Puesta en marcha y administración de tu empresa: hoteles y habitaciones, personal, ajustes, control horario y actividad.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>La persona de <strong>dirección</strong> administra su empresa en MAKeeping: crea los hoteles y sus habitaciones, da de alta al personal con su puesto, fija los ajustes (reparto, cuadrante, control horario, datos legales) y consulta la actividad. Además puede hacer todo lo de la gobernanza (ver <code>manual_gobernanta_MAKeeping.html</code>).</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#127976;</div><div class="feature-text"><strong>Hoteles</strong><span>Hoteles, plantas, secciones, tipos de habitación y habitaciones (alta en bloque).</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128101;</div><div class="feature-text"><strong>Personal</strong><span>Alta con puesto, hotel, horas de contrato, sección habitual, fichaje y doble factor.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9881;</div><div class="feature-text"><strong>Ajustes</strong><span>Minutos de referencia, tope, revisión, reglas del cuadrante, control horario y sesión.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Control horario</strong><span>Fichajes del equipo, correcciones y acceso temporal para la Inspección de Trabajo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128200;</div><div class="feature-text"><strong>Carga de trabajo</strong><span>Informe trimestral para el Comité de Seguridad y Salud.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128220;</div><div class="feature-text"><strong>Actividad</strong><span>Quién hizo qué, cuándo y desde qué IP.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Necesario</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Chrome, Edge, Firefox o Safari actuales</td><td>En el ordenador, la tableta o el móvil.</td></tr>
+  <tr><td>Dirección</td><td>La de tu empresa (p. ej. <code>https://pisos.mihotel.es</code>)</td><td>Te la da quien te invita.</td></tr>
+  <tr><td>Cuenta</td><td>Correo y contraseña de 12 caracteres o más</td><td>La pones tú con el enlace de invitación.</td></tr>
+  <tr><td>Doble factor</td><td>Aplicación de autenticación (opcional u obligatoria)</td><td>Si tu empresa lo exige para tu cuenta, lo pide al entrar.</td></tr>
+  <tr><td>Aplicación móvil</td><td>Android 8.0 o posterior</td><td>Se descarga desde <em>Mi perfil</em> y se vincula con un código QR.</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso y puesta en marcha</h2>
+<div class="flow"><div class="flow-step">Enlace de invitación</div><div class="flow-step">Contraseña</div><div class="flow-step">Protección de datos</div><div class="flow-step">Inicio</div></div>
+<ol>
+  <li>Abre el <strong>enlace de invitación</strong> que te han pasado (caduca a las 72 horas).</li>
+  <li>Escribe tu contraseña dos veces (12 caracteres o más, sin tu nombre ni tu correo).</li>
+  <li>Marca <em>He leído la información sobre protección de datos</em> y pulsa <strong>Guardar y entrar</strong>.</li>
+  <li>Las siguientes veces: la dirección de tu empresa, <strong>Iniciar sesión</strong> con tu correo y contraseña.</li>
+</ol>
+<div class="alert-info">Si tu cuenta tiene el <strong>doble factor</strong> obligatorio, después de la contraseña te pide el código de 6 cifras de tu aplicación de autenticación. Se activa en <em>Mi perfil › Verificación en dos pasos</em>.</div>
+<div class="flow"><div class="flow-step">Hotel</div><div class="flow-step">Plantas y secciones</div><div class="flow-step">Tipos</div><div class="flow-step">Habitaciones</div><div class="flow-step">Personal</div><div class="flow-step">Ajustes</div><div class="flow-step">Turnos y cuadrante</div></div>
+<ol>
+  <li><strong>Hoteles y habitaciones › Nuevo hotel</strong> (si la empresa es un hotel, el primero ya está creado).</li>
+  <li>En el hotel: plantas y secciones (con su orden), después <strong>Añadir habitaciones</strong>.</li>
+  <li><strong>Tipos de habitación</strong>: nombre, <em>factor</em> (multiplica los minutos de referencia: una suite con 1,5 cuenta un 50 % más) y camas.</li>
+  <li><strong>Personal › Dar de alta</strong> a cada persona y pásale su enlace de invitación.</li>
+  <li><strong>Ajustes</strong>: revisa minutos, tope y las reglas del cuadrante según tu convenio.</li>
+  <li>La gobernanza configura turnos, cobertura y festivos y hace el primer cuadrante.</li>
+</ol>
+</section>
+
+<section id="uso">
+<h2>5. Uso</h2>
+<h3 id="hoteles">5.1 Hoteles y habitaciones</h3>
+<ul>
+  <li><strong>Hoteles</strong>: nombre, dirección, número de habitaciones y estado (activo o no).</li>
+  <li>En cada hotel: <strong>Datos del hotel</strong>, plantas y secciones, y la tabla de habitaciones (número, planta, sección, tipo, orden y activa). El <em>orden</em> es el recorrido dentro de la planta y lo usa el reparto.</li>
+  <li><strong>Añadir habitaciones</strong>: escribe números o rangos separados por comas (<code>101-120, 125</code>), su planta, sección y tipo. Los repetidos se ignoran.</li>
+  <li>Una habitación desactivada no sale en el plano ni en el reparto; su historia se conserva.</li>
+</ul>
+<h3 id="personal">5.2 Personal</h3>
+<ul>
+  <li><strong>Dar de alta</strong>: nombre, correo, teléfono, <strong>puesto</strong>, hotel (o todos), horas semanales de contrato (las usa el cuadrante), sección habitual, <em>Ficha la jornada</em> y <em>Doble factor obligatorio</em>.</li>
+  <li>Al darla de alta aparece su <strong>enlace de invitación</strong> (72 horas): <em>Copiar</em> y pásaselo.</li>
+  <li><strong>Editar</strong>: cambiar puesto, hotel, horas, sección, desactivar la cuenta, generar un enlace nuevo o <em>cerrar sus sesiones</em> (en todos sus dispositivos).</li>
+  <li>Nadie puede crear un puesto superior al suyo: la gobernanta da de alta subgobernantas, camareras, valet, lencería y limpieza.</li>
+</ul>
+<h3 id="ajustes">5.3 Ajustes</h3>
+<p>Todos los valores se guardan por empresa con <strong>Guardar ajustes</strong>. Ver la referencia en el apartado 6.</p>
+<h3 id="jornada">5.4 Control horario del equipo</h3>
+<ul>
+  <li><strong>Ahora</strong>: quién está trabajando, en pausa o fuera, desde qué hora y lo trabajado hoy.</li>
+  <li>Jornadas de cada persona por fechas y <strong>Proponer una corrección</strong> (añadir o anular un fichaje, con motivo): la persona la acepta o la rechaza.</li>
+  <li><strong>Correcciones pendientes</strong> pedidas por el personal: <em>Aprobar</em> o <em>Rechazar</em>.</li>
+  <li><strong>Acceso para la Inspección</strong>: enlace de solo lectura al registro de un periodo (desde, hasta, para quién), válido 30 días.</li>
+</ul>
+<div class="alert-info">Art. 34.9 del Estatuto de los Trabajadores: registro diario con el inicio y el final de la jornada, conservado cuatro años y a disposición de las personas trabajadoras, sus representantes y la Inspección.</div>
+<h3 id="actividad">5.5 Actividad</h3>
+<p>Registro de lo que se hace en la empresa: cuándo, quién, acción, detalle e IP. Solo lectura.</p>
+<h3 id="resto">5.6 Lo demás</h3>
+<p>Dirección ve también Inicio, Habitaciones, Preparar, Recepción, Reparto, Revisión, Cuadrante, Ausencias, Vacaciones, Carga de trabajo, Incidencias y Objetos olvidados, como la gobernanza.</p>
+<ul>
+  <li><strong>Mi perfil</strong>: cambiar la contraseña, activar o desactivar la verificación en dos pasos y generar códigos de recuperación.</li>
+  <li><strong>Aplicación móvil</strong>: descarga de la APK, <em>Vincular un móvil con QR</em> y lista de móviles vinculados (botón <em>Desvincular</em>).</li>
+  <li><strong>Avisos</strong> (campana de la barra superior): cuadrante publicado, cambios en un día ya publicado, respuestas a tus solicitudes, cambios de turno… <em>Marcar todos como leídos</em>.</li>
+</ul>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de ajustes</h2>
+<table>
+  <tr><th>Ajuste</th><th>Por defecto</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Minutos por tipo de servicio</span></td><td><span class="badge badge-default">30/30/15/10/5/60</span></td><td>Salida, salida con entrada, cliente, llegada, vacía y limpieza a fondo. Referencia para repartir; no es cronómetro ni cuota.</td></tr>
+  <tr><td><span class="param-name">Minutos de habitaciones por jornada</span></td><td><span class="badge badge-default">360</span></td><td>Lo que cabe en una jornada sin contar office, carro ni descansos.</td></tr>
+  <tr><td><span class="param-name">Tope de habitaciones por persona</span></td><td><span class="badge badge-default">0</span></td><td>0 = sin tope. Algunos convenios obligan a fijarlo.</td></tr>
+  <tr><td><span class="param-name">Esperar a que recepción confirme la salida</span></td><td><span class="badge badge-default">sí</span></td><td>Una salida no se empieza hasta que recepción marca «Ha salido».</td></tr>
+  <tr><td><span class="param-name">Repasar una vacía cada (días)</span></td><td><span class="badge badge-default">3</span></td><td>Las vacías entran en el día cada N días.</td></tr>
+  <tr><td><span class="param-name">Aviso de dejar correr el agua tras (días)</span></td><td><span class="badge badge-default">5</span></td><td>Prevención de legionela en habitaciones sin uso.</td></tr>
+  <tr><td><span class="param-name">Revisiones al azar por camarera y día</span></td><td><span class="badge badge-default">1</span></td><td>Además de las salidas y las VIP.</td></tr>
+  <tr><td><span class="param-name">Días de custodia de objetos olvidados</span></td><td><span class="badge badge-default">90</span></td><td>Pasados esos días, el objeto sale marcado para decidir qué se hace.</td></tr>
+  <tr><td><span class="param-name">Listas de revisión</span></td><td><span class="badge badge-default">salidas y clientes</span></td><td>Lo que se comprueba al revisar; una línea por punto.</td></tr>
+  <tr><td><span class="param-name">Horas mínimas entre jornadas</span></td><td><span class="badge badge-default">12</span></td><td>Art. 34.3 ET y art. 26.3 del convenio de Tenerife.</td></tr>
+  <tr><td><span class="param-name">Días libres por semana · seguidos</span></td><td><span class="badge badge-default">2 · sí</span></td><td>Art. 26.5 del convenio de Tenerife (dos días consecutivos).</td></tr>
+  <tr><td><span class="param-name">Máximo de días seguidos trabajando</span></td><td><span class="badge badge-default">0</span></td><td>Opcional; no lo exige el ET ni ese convenio. Con 6 no se pueden rotar los fines de semana.</td></tr>
+  <tr><td><span class="param-name">Días de antelación para publicarlo</span></td><td><span class="badge badge-default">7</span></td><td>Art. 22 del convenio de Tenerife: turnos expuestos con una semana de antelación.</td></tr>
+  <tr><td><span class="param-name">Personas del mismo puesto de vacaciones a la vez</span></td><td><span class="badge badge-default">0</span></td><td>0 = sin límite; solo avisa al aprobar.</td></tr>
+  <tr><td><span class="param-name">Motivos de permiso</span></td><td><span class="badge badge-default">lista</span></td><td>Los que el personal puede elegir al pedir un permiso.</td></tr>
+  <tr><td><span class="param-name">Control horario · aviso de jornada abierta</span></td><td><span class="badge badge-default">sí · 10 h</span></td><td>Avisa si una jornada sigue abierta tras esas horas.</td></tr>
+  <tr><td><span class="param-name">Cerrar la sesión tras (minutos sin uso)</span></td><td><span class="badge badge-default">120</span></td><td>0 = no se cierra por inactividad.</td></tr>
+  <tr><td><span class="param-name">Hora oficial · Datos legales</span></td><td><span class="badge badge-default">—</span></td><td>Zona horaria («hoy»), razón social, NIF, domicilio, contacto y datos registrales para el aviso legal.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos</h2>
+<h3>Alta de una camarera</h3>
+<pre><span class="cmd">Personal › Dar de alta</span>   <span class="string">Lucía Pérez · lucia@mihotel.es · Camarera/o de pisos</span>
+<span class="cmd">Hotel · Horas semanales</span>  <span class="string">Hotel Sol · 40</span>
+<span class="cmd">Sección habitual</span>         <span class="string">Planta 1 · ala A</span>
+<span class="cmd">Ficha la jornada</span>         <span class="string">sí</span>
+<span class="cmd">Enlace de invitación</span>     <span class="string">Copiar y enviárselo</span></pre>
+<h3>Habitaciones de un hotel nuevo</h3>
+<pre><span class="cmd">Plantas</span>              <span class="string">Planta 1 (orden 1), Planta 2 (orden 2)</span>
+<span class="cmd">Añadir habitaciones</span>  <span class="string">101-120 · Planta 1 · Doble</span>
+<span class="cmd">Añadir habitaciones</span>  <span class="string">201-218, 220 · Planta 2 · Doble</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>Una persona no ve el reparto</td><td>Su puesto no es de gobernanza.</td><td>Cambia el puesto en Personal.</td></tr>
+  <tr><td>Nadie de pisos aparece en el cuadrante</td><td>Faltan horas semanales o están desactivadas.</td><td>Revisa Personal.</td></tr>
+  <tr><td>El reparto da demasiadas habitaciones a alguien</td><td>Minutos de referencia o tope mal ajustados.</td><td>Ajustes › Reparto.</td></tr>
+  <tr><td>El enlace de una persona caducó</td><td>72 horas.</td><td>Personal › Editar › enlace nuevo.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Cada empresa (hotel o empresa de limpieza) es responsable del tratamiento de los datos de su personal; quien opera la instalación es encargado del tratamiento. MAKeeping ayuda a cumplir las normas laborales, pero las cifras del cuadrante son ajustes que cada empresa debe adaptar a <strong>su</strong> convenio.</div>
+<div class="card"><div class="card-header">Limitaciones</div><ul>
+  <li>Software libre y gratuito con licencia MIT (LICENCIA.txt).</li>
+  <li>Los minutos por tipo de habitación son una referencia para repartir la carga: no son un cronómetro ni una cuota.</li>
+  <li>Las reglas del cuadrante vienen preparadas con el convenio de hostelería de Santa Cruz de Tenerife 2025-2028; en otra provincia hay que revisar los ajustes.</li>
+  <li>El registro de jornada no se puede borrar ni modificar: las correcciones quedan anotadas aparte, con su motivo.</li>
+  <li>MAKeeping no envía correos: las invitaciones se pasan con un enlace.</li>
+</ul>
+</div>
+</section>
+
+<footer>MAKeeping · Manual de dirección · versión 0.3.0 · actualizado el 31/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

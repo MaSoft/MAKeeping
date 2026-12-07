@@ -1,0 +1,31 @@
+{% extends base %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Privacidad{% endblock %}
+{% block contenido %}
+{% set titular = d.get("razon_social") or tenant.nombre %}
+<article class="tarjeta legal"><div class="cuerpo">
+<h1>Información sobre protección de datos</h1>
+{% if not completo %}<div class="alerta aviso">{{ icono("aviso") }}<div>La empresa aún no ha completado sus datos legales.</div></div>{% endif %}
+<h2>Información básica</h2>
+<table class="tabla"><tbody>
+  <tr><th>Responsable</th><td>{{ titular }}{% if d.get("nif") %} · NIF {{ d.nif }}{% endif %}{% if d.get("email") %} · <a href="mailto:{{ d.email }}">{{ d.email }}</a>{% endif %}</td></tr>
+  <tr><th>Finalidad</th><td>Organizar el trabajo del departamento de pisos (estado de las habitaciones, reparto, revisión, incidencias y objetos olvidados) y llevar el registro diario de jornada.</td></tr>
+  <tr><th>Legitimación</th><td>Ejecución del contrato de trabajo (art. 6.1.b RGPD) y, para el registro de jornada, cumplimiento de una obligación legal (art. 6.1.c RGPD y art. 34.9 del Estatuto de los Trabajadores).</td></tr>
+  <tr><th>Destinatarios</th><td>No se ceden datos a terceros salvo obligación legal. Acceden por cuenta del responsable el proveedor de la plataforma (Masoft.es) con contrato de encargo. El registro de jornada está a disposición de la persona trabajadora, de su representación legal y de la Inspección de Trabajo.</td></tr>
+  <tr><th>Derechos</th><td>Acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a {{ d.get("email") or "la dirección de contacto del responsable" }}.</td></tr>
+</tbody></table>
+<h2>Información adicional</h2>
+<h3>Qué datos tratamos</h3>
+<p>Nombre, correo, teléfono y puesto; las habitaciones asignadas y su estado; las incidencias, objetos olvidados y fotos de averías que se registren (las fotos se guardan sin metadatos ni ubicación); los fichajes de jornada. Se registran además los accesos (fecha, hora y dirección IP) por seguridad.</p>
+<h3>Cuánto tiempo</h3>
+<p>Mientras dure la relación laboral; el registro de jornada, 4 años (art. 34.9 ET). Después, los datos se conservan <strong>bloqueados</strong> (sin uso y sin acceso salvo para jueces, Ministerio Fiscal o autoridades) durante el plazo en que puedan exigirse responsabilidades, y luego se destruyen (art. 32 LOPDGDD).</p>
+<h3>Organización del trabajo</h3>
+<p>Los minutos de cada tipo de habitación son una referencia para repartir la carga de forma equilibrada. No se cronometra a nadie ni se usan cuotas. La aplicación no registra la ubicación.</p>
+<h3>Seguridad</h3>
+<p>Conexión cifrada, contraseñas protegidas, doble factor, separación de los datos de cada empresa en la base de datos, registro de auditoría y copias de seguridad cifradas.</p>
+<h3>Reclamaciones</h3>
+<p>Si considera que no se han atendido sus derechos, puede reclamar ante {{ d.get("autoridad") or "la Agencia Española de Protección de Datos (www.aepd.es)" }}.</p>
+{% if d.get("dpd") %}<h3>Delegado de protección de datos</h3><p>{{ d.dpd }}</p>{% endif %}
+{% if d.get("texto_extra") %}<h3>Más información</h3><p class="pre">{{ d.texto_extra }}</p>{% endif %}
+</div></article>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Objetos olvidados{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Objetos olvidados</h1><div class="sub">Se guardan {{ dias }} días antes de decidir qué se hace con ellos (Ajustes)</div></div>
+  <div class="segmentos"><a class="{{ 'activo' if estado == 'guardado' }}" href="/objetos">Guardados</a><a class="{{ 'activo' if estado != 'guardado' }}" href="/objetos?estado=cerrados">Entregados o desechados</a></div></div>
+<div class="rejilla lateral-der">
+<section class="tarjeta"><div class="cuerpo sin">{% if not filas %}<div class="cuerpo">{{ vacio("No hay objetos en esta lista.", "caja") }}</div>{% else %}
+<div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Nº</th><th>Encontrado</th><th>Dónde</th><th>Objeto</th><th>Guardado en</th><th>Encontró</th>{% if estado == "guardado" %}<th data-ordenar="no"></th>{% else %}<th>Final</th>{% endif %}</tr></thead><tbody>
+{% for o in filas %}{% set dias_guardado = ((ahora() - o.encontrado_en).days) %}
+<tr><td data-valor="{{ o.numero }}">{{ o.numero }}</td><td data-valor="{{ o.encontrado_en.isoformat() }}">{{ o.encontrado_en|fecha }}{% if estado == "guardado" and dias_guardado >= dias %} <span class="chip p-alta" title="Ya ha pasado el plazo de custodia">Plazo cumplido</span>{% endif %}</td>
+  <td>{{ ("Hab. " ~ habs.get(o.habitacion_id, "?")) if o.habitacion_id else o.lugar }}</td>
+  <td>{% if o.valor %}<span class="chip p-urgente">De valor</span> {% endif %}{{ o.descripcion }}</td><td>{{ o.guardado_en or "—" }}</td><td>{{ nombres.get(o.encontrado_por_id, "—") }}</td>
+  {% if estado == "guardado" %}<td>{% if gestiona %}
+    <details class="asignador"><summary class="boton p">Cerrar</summary><form class="asignador-menu col" method="post" action="/objetos/{{ o.id }}/cerrar"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="entregado_a" placeholder="A quién se entrega (nombre y DNI)" aria-label="A quién se entrega">
+      <input name="nota" placeholder="Nota (opcional)" aria-label="Nota">
+      <div class="fila"><button class="boton p primario" name="estado" value="entregado">Entregado</button><button class="boton p" name="estado" value="desechado">Desechado</button></div></form></details>
+  {% endif %}</td>{% else %}<td>{{ ESTADOS_OBJETO[o.estado] }}{% if o.entregado_a %}: {{ o.entregado_a }}{% endif %} <span class="mudo peq">{{ o.cerrado_en|fecha }}</span></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% endif %}</div></section>
+<form class="tarjeta" method="post" action="/objetos"><div class="cab"><h2>Registrar un objeto</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if hoteles|length > 1 %}<div class="campo"><label for="ho">Hotel</label><select id="ho" name="hotel">{% for x in hoteles %}<option value="{{ x.id }}" {{ "selected" if x.id == hotel.id }}>{{ x.nombre }}</option>{% endfor %}</select></div>
+  {% else %}<input type="hidden" name="hotel" value="{{ hotel.id }}">{% endif %}
+  <div class="campo"><label for="ha">Habitación</label><select id="ha" name="habitacion"><option value="">Zona común</option>{% for h in todas_habs %}<option value="{{ h.id }}">{{ h.numero }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="lu">Lugar (si no es una habitación)</label><input id="lu" name="lugar" maxlength="120"></div>
+  <div class="campo"><label for="ds">Objeto</label><input id="ds" name="descripcion" required maxlength="500" placeholder="Cargador de móvil negro"></div>
+  <div class="campo"><label for="gu">Dónde se guarda</label><input id="gu" name="guardado_en" maxlength="120" placeholder="Armario de gobernanta, caja 3"></div>
+  <label class="casilla mb"><input type="checkbox" name="valor" value="1"><span>Es de valor (joyas, dinero, documentos): se entrega en el momento</span></label>
+  <div class="acciones"><button class="boton primario">{{ icono("mas", "p") }} Registrar</button></div>
+</div></form>
+</div>
+{% endblock %}

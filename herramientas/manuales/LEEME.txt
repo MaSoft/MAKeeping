@@ -1,0 +1,5 @@
+Generadores de los manuales de MAKeeping (estándar manual.html). Escriben en la raíz del proyecto.
+  python gen_manuales2.py   -> manual_MAKeeping y los de superadmin, dirección, gobernanta, recepción y personal
+  python gen_ficha.py       -> ficha_MAKeeping.html (toma el CSS de la ficha de MASupport)
+manual.css = el CSS de paquete/GUIA_INSTALACION_MAKeeping.html. Versión y fecha: VERSION y FECHA en gen_comun.py.
+Antes de cambiar un texto, comprobarlo en el código (no describir pantallas que no existen).

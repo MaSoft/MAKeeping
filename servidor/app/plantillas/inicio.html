@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Inicio{% endblock %}
+{% macro casilla_dia(d, x, festivo) -%}
+<div class="dia-semana{{ ' hoy' if d == hoy }}{{ ' festivo' if festivo }}" title="{{ festivo or '' }}">
+  <div class="nombre">{{ NOMBRES_DIA[d.weekday()][:3] }} {{ d.day }}</div>
+  {% if x is none %}<div class="valor mudo">—</div>
+  {% elif x.tipo == "turno" and x.turno_id in tmap %}{% set t = tmap[x.turno_id] %}<div class="valor turno-c c-{{ t.color }}">{{ t.codigo }}</div><div class="horas">{{ t.inicio }}–{{ t.fin }}</div>
+  {% else %}<div class="valor tipo-{{ x.tipo }}">{{ CODIGOS_DIA.get(x.tipo, "?") }}</div>{% endif %}
+</div>
+{%- endmacro %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Hola, {{ sesion.usuario.nombre.split()[0] }}</h1><div class="sub">{{ NOMBRES_ROL.get(sesion.rol) }}{% if hotel %} · {{ hotel.nombre }}{% endif %} · {{ NOMBRES_DIA[hoy.weekday()] }} {{ hoy|fecha }}</div></div>
+  {% if sesion.rol == "camarera" %}<a class="boton primario" href="/mi-hoja">{{ icono("documento", "p") }} Mi hoja de hoy</a>
+  {% elif es_gobernanza(sesion.rol) %}<a class="boton primario" href="/reparto">{{ icono("usuarios", "p") }} Reparto de hoy</a>
+  {% elif sesion.rol == "recepcion" %}<a class="boton primario" href="/recepcion">{{ icono("llave", "p") }} Recepción</a>{% endif %}
+</div>
+
+{% if aviso_cuadrante %}{% set sig, quedan = aviso_cuadrante %}
+<div class="alerta {{ 'peligro' if quedan <= 0 else 'aviso' }}">{{ icono("calendario") }}<div>El cuadrante de {{ ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][sig.month - 1] }} aún no está publicado:
+  {% if quedan > 0 %}quedan {{ quedan }} días para publicarlo con la antelación de tu convenio.{% else %}ya vas tarde para la antelación de tu convenio.{% endif %}
+  <a href="/cuadrante?mes={{ sig.strftime('%Y-%m') }}">Prepararlo</a></div></div>
+{% endif %}
+
+{% if k is defined %}
+<div class="kpis">
+  <a class="kpi" href="/pisos"><div class="etiqueta">{{ icono("empresa", "p") }} Habitaciones hechas</div><div class="valor">{{ k.hechas }}/{{ k.total }}</div></a>
+  <a class="kpi {{ 'naranja' if k.revisar }}" href="/revision"><div class="etiqueta">{{ icono("check", "p") }} Por revisar</div><div class="valor">{{ k.revisar }}</div></a>
+  <a class="kpi {{ 'rojo' if k.sin_asignar }}" href="/reparto"><div class="etiqueta">{{ icono("usuarios", "p") }} Sin asignar</div><div class="valor">{{ k.sin_asignar }}</div></a>
+  <a class="kpi {{ 'naranja' if k.salidas_pend }}" href="/recepcion"><div class="etiqueta">{{ icono("llave", "p") }} Salidas sin confirmar</div><div class="valor">{{ k.salidas_pend }}</div></a>
+  <a class="kpi {{ 'naranja' if k.incidencias }}" href="/incidencias"><div class="etiqueta">{{ icono("herramienta", "p") }} Incidencias abiertas</div><div class="valor">{{ k.incidencias }}</div><div class="detalle">{{ k.fuera_orden }} {{ "habitación" if k.fuera_orden == 1 else "habitaciones" }} fuera de orden</div></a>
+  <a class="kpi {{ 'rojo' if k.ausencias }}" href="/ausencias"><div class="etiqueta">{{ icono("bandeja", "p") }} Ausencias por resolver</div><div class="valor">{{ k.ausencias }}</div></a>
+</div>
+<div class="rejilla lateral-der">
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>Carga del equipo hoy</h2><a class="peq" href="/reparto">Ver reparto</a></div><div class="cuerpo">
+      {% for c in cargas %}<div class="carga {{ 'excede' if c.excede }}"><div class="fila entre"><strong>{{ c.usuario.nombre }}</strong><span class="mudo peq">{{ c.hechas }} de {{ c.habitaciones }} hechas · {{ c.minutos|duracion }} de {{ c.disponible|duracion }}</span></div>
+        <div class="barra-carga"><span class="c{{ ([c.pct, 100]|min // 10) * 10 }}"></span></div></div>
+      {% else %}{{ vacio("Aún no hay reparto hoy.", "usuarios") }}{% endfor %}
+    </div></section>
+  </div>
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h3>Quién trabaja hoy</h3><a class="peq" href="/cuadrante">Cuadrante</a></div><div class="cuerpo">
+      {% for t, lista in por_turno %}<div class="mb"><div class="fila"><span class="turno-c c-{{ t.color }}">{{ t.codigo }}</span><strong>{{ t.nombre }}</strong><span class="mudo peq">{{ t.inicio }}–{{ t.fin }}</span></div>
+        <div class="mudo peq mt-p">{{ lista|map(attribute="nombre")|join(", ") }}</div></div>
+      {% else %}<p class="mudo">El cuadrante de hoy está vacío.</p>{% endfor %}
+      {% if fuera %}<div class="mudo peq">Fuera: {% for u, x in fuera %}{{ u.nombre }} ({{ CODIGOS_DIA[x.tipo] }}){{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Próximas ausencias</h3><a class="peq" href="/ausencias">Ausencias</a></div><div class="cuerpo sin">
+      {% if proximas %}<ul class="lista-simple">{% for nombre, x in proximas %}<li>{{ icono("calendario") }}<div class="crece"><div>{{ nombre }}</div><div class="mudo peq">{{ TIPOS_SOLICITUD[x.tipo] }} · {{ x.desde|fecha }}{% if x.hasta != x.desde %} al {{ x.hasta|fecha }}{% endif %}</div></div></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Nadie en los próximos 14 días</div>{% endif %}
+    </div></section>
+  </div>
+</div>
+{% endif %}
+
+{% if mias is defined %}
+<div class="kpis">
+  <a class="kpi" href="/mi-hoja"><div class="etiqueta">{{ icono("documento", "p") }} Mis habitaciones hoy</div><div class="valor">{{ mias.hechas }}/{{ mias.total }}</div><div class="detalle">hechas</div></a>
+  {% if mias.repasar %}<a class="kpi rojo" href="/mi-hoja"><div class="etiqueta">{{ icono("aviso", "p") }} Para repasar</div><div class="valor">{{ mias.repasar }}</div></a>{% endif %}
+  {% if mias.urgentes %}<a class="kpi naranja" href="/mi-hoja"><div class="etiqueta">{{ icono("aviso", "p") }} Urgentes</div><div class="valor">{{ mias.urgentes }}</div></a>{% endif %}
+</div>
+{% endif %}
+{% if rec is defined %}
+<div class="kpis">
+  <a class="kpi {{ 'naranja' if rec.salidas_pend }}" href="/recepcion"><div class="etiqueta">{{ icono("llave", "p") }} Salidas sin confirmar</div><div class="valor">{{ rec.salidas_pend }}</div></a>
+  <a class="kpi" href="/recepcion"><div class="etiqueta">{{ icono("llave", "p") }} Llegadas hoy</div><div class="valor">{{ rec.llegadas }}</div></a>
+  <a class="kpi verde" href="/recepcion"><div class="etiqueta">{{ icono("check", "p") }} Vacías listas</div><div class="valor">{{ rec.listas }}</div></a>
+</div>
+{% endif %}
+
+<div class="rejilla d2 mt">
+  <section class="tarjeta"><div class="cab"><h3>Mi semana</h3><a class="peq" href="/cuadrante/mio">Mi cuadrante</a></div><div class="cuerpo">
+    <div class="semana-mini">{% for d, x, f in semana %}{{ casilla_dia(d, x, f) }}{% endfor %}</div>
+    <p class="mudo peq mt-p">Solo se ve lo publicado por gobernanza; «—» = aún sin publicar.</p>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Mis solicitudes</h3><a class="peq" href="/ausencias">Pedir vacaciones o un permiso</a></div><div class="cuerpo sin">
+    {% if mis_solicitudes %}<ul class="lista-simple">{% for x in mis_solicitudes %}<li>{{ icono("bandeja") }}<div class="crece"><div>{{ TIPOS_SOLICITUD[x.tipo] }}{% if x.motivo %} · {{ x.motivo }}{% endif %}</div><div class="mudo peq">{{ x.desde|fecha }}{% if x.hasta != x.desde %} al {{ x.hasta|fecha }}{% endif %}</div></div>
+      <span class="chip a-{{ x.estado }}">{{ ESTADOS_SOLICITUD[x.estado] }}</span></li>{% endfor %}</ul>
+    {% else %}<div class="vacio peq">No tienes solicitudes en curso</div>{% endif %}
+  </div></section>
+</div>
+{% if para_mi is defined %}
+<section class="tarjeta mt"><div class="cab"><h3>Para mi departamento</h3><a class="peq" href="/incidencias">Ver todas</a></div><div class="cuerpo sin">
+  {% if para_mi %}<ul class="lista-simple">{% for i in para_mi %}<li>{{ icono("herramienta") }}<a class="crece" href="/incidencias/{{ i.id }}"><div class="linea">{% if i.urgente %}<span class="chip p-urgente">Urgente</span> {% endif %}{{ i.descripcion }}</div>
+    <div class="mudo peq">Nº {{ i.numero }} · {{ ("Hab. " ~ habs_num.get(i.habitacion_id, "?")) if i.habitacion_id else i.lugar }} · {{ i.creado|hace }}</div></a></li>{% endfor %}</ul>
+  {% else %}{{ vacio("Nada pendiente. ¡Buen trabajo!", "check") }}{% endif %}
+</div></section>
+{% endif %}
+{% endblock %}

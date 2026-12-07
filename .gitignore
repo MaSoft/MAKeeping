@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+servidor/almacen/
+*.bak
+
+# APK que se sirve desde el perfil (se copia al compilar, no va a Git)
+servidor/app/descargas/*.apk
+
+# Paquete de instalación montado (se entrega aparte, no se versiona)
+INSTALL/

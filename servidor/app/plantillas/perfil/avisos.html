@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Avisos{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Avisos</h1></div>
+  {% if lista %}<form method="post" action="/avisos/leidos"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">Marcar todos como leídos</button></form>{% endif %}</div>
+{% if not lista %}{{ vacio("No tienes avisos.", "campana") }}{% endif %}
+<div class="col">
+{% for n in lista %}
+  <form method="post" action="/avisos/{{ n.id }}/abrir"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="aviso-fila{{ ' leido' if n.leida }}{{ ' urgente' if n.urgente }}">
+      <span class="crece"><strong>{{ n.titulo }}</strong>{% if n.texto %}<span class="mudo"> · {{ n.texto }}</span>{% endif %}</span>
+      <span class="mudo peq">{{ n.creado|hace }}</span></button></form>
+{% endfor %}
+</div>
+{% endblock %}

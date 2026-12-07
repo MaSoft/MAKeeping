@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Habitación {{ h.numero }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/pisos?hotel={{ h.hotel_id }}">Habitaciones</a></div><h1>Habitación {{ h.numero }}</h1>
+  <div class="sub">{{ OCUPACION[h.ocupacion] }} · {{ LIMPIEZA[h.limpieza] }}{{ " · " ~ BLOQUEOS[h.bloqueo] ~ (": " ~ h.bloqueo_motivo if h.bloqueo_motivo else "") if h.bloqueo }}{% if h.ultima_limpieza %} · última limpieza {{ h.ultima_limpieza|fecha }}{% endif %}</div></div>
+  <a class="boton" href="/incidencias/nueva?habitacion={{ h.id }}">{{ icono("herramienta", "p") }} Nueva incidencia</a></div>
+<div class="rejilla lateral-der">
+<div class="col">
+  <section class="tarjeta"><div class="cab"><h2>Últimos servicios</h2></div><div class="cuerpo sin">{% if not historial %}<div class="cuerpo">{{ vacio("Sin servicios todavía.") }}</div>{% else %}
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Día</th><th>Tipo</th><th>Estado</th><th>Camarera</th><th>Revisión</th><th>Nota</th></tr></thead><tbody>
+    {% for x in historial %}<tr><td data-valor="{{ x.fecha.isoformat() }}">{{ x.fecha|fecha }}</td><td>{{ TIPOS_SERVICIO[x.tipo] }}</td><td>{{ ESTADOS_SERVICIO[x.estado] }}</td>
+      <td>{{ nombres.get(x.hecho_por_id or x.asignado_id, "—") }}</td><td>{{ {"correcta": "Correcta", "repasar": "A repasar"}.get(revs.get(x.id), "—") }}</td><td class="mudo">{{ x.observaciones or x.notas }}</td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}</div></section>
+  <section class="tarjeta"><div class="cab"><h2>Incidencias</h2></div><div class="cuerpo sin">{% if not incidencias %}<div class="cuerpo">{{ vacio("Ninguna.", "herramienta") }}</div>{% else %}
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Nº</th><th>Día</th><th>Para</th><th>Qué pasa</th><th>Estado</th></tr></thead><tbody>
+    {% for i in incidencias %}<tr class="clic" data-href="/incidencias/{{ i.id }}"><td>{{ i.numero }}</td><td data-valor="{{ i.creado.isoformat() }}">{{ i.creado|fecha }}</td><td>{{ DESTINOS[i.destino] }}</td>
+      <td>{{ i.descripcion|truncate(80) }}</td><td>{{ ESTADOS_INCIDENCIA[i.estado] }}</td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}</div></section>
+</div>
+{% if es_gobernanza(sesion.rol) %}
+<form class="tarjeta" method="post" action="/habitaciones/{{ h.id }}/estado"><div class="cab"><h2>Corregir el estado</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="oc">Ocupación</label><select id="oc" name="ocupacion">{% for k, v in OCUPACION.items() %}<option value="{{ k }}" {{ "selected" if h.ocupacion == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="li">Limpieza</label><select id="li" name="limpieza">{% for k, v in LIMPIEZA.items() %}<option value="{{ k }}" {{ "selected" if h.limpieza == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="bl">Bloqueo</label><select id="bl" name="bloqueo"><option value="">Sin bloqueo</option><option value="fuera_servicio" {{ "selected" if h.bloqueo == "fuera_servicio" }}>Fuera de servicio</option><option value="fuera_orden" {{ "selected" if h.bloqueo == "fuera_orden" }}>Fuera de orden</option></select>
+    <span class="ayuda">Fuera de servicio: no se vende unos días (se sigue limpiando). Fuera de orden: no se puede usar.</span></div>
+  <div class="campo"><label for="mo">Motivo del bloqueo</label><input id="mo" name="motivo" value="{{ h.bloqueo_motivo }}" maxlength="300"></div>
+  <div class="campo"><label for="no">Notas fijas de la habitación</label><input id="no" name="notas" value="{{ h.notas }}" maxlength="300"></div>
+  <div class="acciones"><button class="boton primario">Guardar</button></div>
+</div></form>
+{% endif %}
+</div>
+{% endblock %}

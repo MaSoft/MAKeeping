@@ -1,0 +1,7 @@
+{#- Hotel (si hay más de uno) y día. Se envía solo al cambiar. #}
+<form class="fila selector-dia" method="get" action="{{ request.url.path }}" data-auto>
+  {% if hoteles|length > 1 %}<select name="hotel" aria-label="Hotel">{% for x in hoteles %}<option value="{{ x.id }}" {{ "selected" if x.id == hotel.id }}>{{ x.nombre }}</option>{% endfor %}</select>
+  {% else %}<input type="hidden" name="hotel" value="{{ hotel.id }}">{% endif %}
+  <input type="date" name="fecha" value="{{ fecha.isoformat() }}" aria-label="Día">
+  {% if not es_hoy %}<a class="boton p" href="{{ request.url.path }}?hotel={{ hotel.id }}">Hoy</a>{% endif %}
+</form>

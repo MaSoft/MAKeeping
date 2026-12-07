@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Preparar el día{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Preparar el día</h1><div class="sub">{{ hotel.nombre }} · {{ fecha|fecha }}{% if total %} · {{ total }} habitaciones con servicio{% endif %}</div></div>
+  {% include "_selector.html" %}</div>
+{% if total %}
+<div class="kpis">{% for t, n in resumen.items() if n %}<div class="kpi"><div class="etiqueta">{{ TIPOS_SERVICIO[t] }}</div><div class="valor">{{ n }}</div></div>{% endfor %}</div>
+{% endif %}
+<div class="rejilla d2">
+  <form class="tarjeta" method="post" action="/preparar"><div class="cab"><h2>Escribir salidas y llegadas</h2></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+    <div class="campo"><label for="salidas">Salidas</label><textarea id="salidas" name="salidas" rows="3" placeholder="101, 102, 205-208">{{ previo.salidas }}</textarea>
+      <span class="ayuda">Números separados por comas; los rangos con guion (205-208).</span></div>
+    <div class="campo"><label for="llegadas">Llegadas</label><textarea id="llegadas" name="llegadas" rows="3" placeholder="101 14:00, 310, 311 12:30">{{ previo.llegadas }}</textarea>
+      <span class="ayuda">Con la hora prevista detrás si se sabe. Si una habitación sale y entra el mismo día, ponla en las dos.</span></div>
+    <div class="campo"><label for="vip">VIP</label><input id="vip" name="vip" value="{{ previo.vip }}" placeholder="401, 402"></div>
+    <p class="mudo peq">Las ocupadas que no salen pasan a «cliente» y las vacías se repasan según Ajustes. Lo ya empezado o terminado no se toca.</p>
+    <div class="acciones"><button class="boton primario">{{ icono("check", "p") }} Preparar el día</button></div>
+  </div></form>
+  <form class="tarjeta" method="post" action="/preparar/importar" enctype="multipart/form-data"><div class="cab"><h2>Importar el listado de recepción</h2></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+    <p class="mudo">Excel (.xlsx) o CSV exportado del programa de recepción. Primera fila con los títulos:</p>
+    <table class="tabla"><thead><tr><th data-ordenar="no">Columna</th><th data-ordenar="no">Valores</th></tr></thead><tbody>
+      <tr><td><strong>Habitación</strong></td><td>101, 102B…</td></tr>
+      <tr><td><strong>Tipo</strong></td><td>salida, llegada, salida y llegada, cliente</td></tr>
+      <tr><td>Hora</td><td>hora de llegada (opcional)</td></tr>
+      <tr><td>VIP</td><td>sí / no (opcional)</td></tr>
+      <tr><td>Notas</td><td>para la camarera (opcional)</td></tr>
+    </tbody></table>
+    <div class="campo mt"><label for="archivo">Archivo</label><input id="archivo" name="archivo" type="file" accept=".xlsx,.csv,.txt" required></div>
+    <div class="acciones"><button class="boton primario">{{ icono("subir", "p") }} Importar</button></div>
+  </div></form>
+</div>
+{% endblock %}

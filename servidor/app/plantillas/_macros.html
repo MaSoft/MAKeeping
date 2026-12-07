@@ -1,0 +1,25 @@
+{% macro icono(nombre, clase="") -%}
+<svg class="icono {{ clase }}" aria-hidden="true"><use href="{{ estatico('iconos.svg') }}#{{ nombre }}"></use></svg>
+{%- endmacro %}
+
+{% macro avatar(nombre, u=None) -%}
+<span class="avatar" aria-hidden="true">{{ (nombre or "?").split()|map("first")|list|join("")|upper|truncate(2, True, "") }}</span>
+{%- endmacro %}
+
+{% macro csrf_campo() -%}<input type="hidden" name="csrf" value="{{ csrf }}">{%- endmacro %}
+
+{% macro vacio(texto, ico="bandeja") -%}
+<div class="vacio">{{ icono(ico) }}<div>{{ texto }}</div></div>
+{%- endmacro %}
+
+{% macro paginacion(pagina, total, por_pagina, url) -%}
+{% set paginas = ((total + por_pagina - 1) // por_pagina) %}
+{% if paginas > 1 %}
+<div class="paginas">
+  <span>{{ total }} en total · página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina > 1 %}<a class="boton p" href="{{ url }}pagina={{ pagina - 1 }}">{{ icono("izquierda", "p") }} Anterior</a>{% endif %}
+  {% if pagina < paginas %}<a class="boton p" href="{{ url }}pagina={{ pagina + 1 }}">Siguiente {{ icono("derecha", "p") }}</a>{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+

@@ -1,0 +1,42 @@
+{% from "_macros.html" import icono %}<!DOCTYPE html>
+<html lang="es" data-tema="{{ 'oscuro' if request and request.cookies.get('mas_tema') == 'oscuro' else 'claro' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+{% if inactividad and inactividad[0] %}<meta name="inactividad" content="{{ inactividad[0] }},{{ inactividad[1] }}">{% endif %}
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+<title>{% block titulo %}Acceso{% endblock %} · {{ tenant.nombre if tenant else "MAKeeping" }}</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('makeeping.css') }}">
+<script src="{{ estatico('makeeping.js') }}" defer></script>
+</head>
+<body>
+<div class="acceso">
+  <section class="lado-marca">
+    <div>
+      <div class="marca-acceso"><strong>{{ tenant.nombre if tenant else "MAKeeping" }}</strong></div>
+      <div class="espacio-grande"></div>
+      <h1>{% block lema %}Gestión de pisos{% endblock %}</h1>
+      <p>{% block lema2 %}Estado de las habitaciones en tiempo real, reparto justo del trabajo y revisión, sin papeles.{% endblock %}</p>
+      <ul class="funciones-acceso">
+        <li>{{ icono("inicio") }}<div><strong>Habitaciones</strong><span>Estado al momento</span></div></li>
+        <li>{{ icono("usuarios") }}<div><strong>Reparto equilibrado</strong><span>Por plantas, con tope diario</span></div></li>
+        <li>{{ icono("check") }}<div><strong>Revisión</strong><span>Lista de comprobación</span></div></li>
+        <li>{{ icono("herramienta") }}<div><strong>Averías</strong><span>Directas a mantenimiento</span></div></li>
+        <li>{{ icono("caja") }}<div><strong>Objetos olvidados</strong><span>Registro y entrega</span></div></li>
+        <li>{{ icono("reloj") }}<div><strong>Control horario</strong><span>Registro de jornada</span></div></li>
+      </ul>
+    </div>
+    <div class="peq">Desarrollado por <a href="https://masoft.es" target="_blank" rel="noopener" class="enlace-blanco">Masoft.es</a> · <a href="/legal/aviso" class="enlace-blanco">Aviso legal</a> · <a href="/legal/privacidad" class="enlace-blanco">Privacidad</a></div>
+  </section>
+  <section class="lado-form">
+    <div class="caja">
+      <div class="solo-movil mb"><strong>{{ tenant.nombre if tenant else "MAKeeping" }}</strong></div>
+      {% include "_mensajes.html" %}
+      {% block contenido %}{% endblock %}
+    </div>
+  </section>
+</div>
+</body>
+</html>

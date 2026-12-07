@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}Personal{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Personal</h1><div class="sub">{{ gente|length }} personas</div></div>
+  <button class="boton primario" type="button" data-alternar="alta">{{ icono("mas", "p") }} Dar de alta</button></div>
+<form id="alta" class="tarjeta mb oculto" method="post" action="/admin/personal"><div class="cab"><h2>Nueva persona</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campos">
+    <div class="campo"><label for="n">Nombre</label><input id="n" name="nombre" required maxlength="120"></div>
+    <div class="campo"><label for="e">Correo</label><input id="e" name="email" type="email" required maxlength="254"></div>
+    <div class="campo"><label for="t">Teléfono</label><input id="t" name="telefono" maxlength="40"></div>
+    <div class="campo"><label for="r">Puesto</label><select id="r" name="rol">{% for r in roles_alta %}<option value="{{ r }}" {{ "selected" if r == "camarera" }}>{{ NOMBRES_ROL[r] }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="h">Hotel</label><select id="h" name="hotel"><option value="">Todos</option>{% for x in hoteles %}<option value="{{ x.id }}">{{ x.nombre }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="hs">Horas semanales de contrato</label><input id="hs" name="horas_semana" value="40" inputmode="numeric"></div>
+    <div class="campo"><label for="s">Sección habitual</label><select id="s" name="seccion"><option value="">Ninguna</option>{% for x in secciones %}<option value="{{ x.id }}">{{ nhoteles.get(x.hotel_id, "") }} · {{ x.nombre }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="fila"><label class="casilla"><input type="checkbox" name="registra_jornada" value="1" checked><span>Ficha la jornada</span></label>
+    <label class="casilla"><input type="checkbox" name="exige_2fa" value="1"><span>Doble factor obligatorio</span></label></div>
+  <p class="mudo peq mt-p">Al guardar verás un enlace para que la persona ponga su contraseña (caduca en 72 horas).</p>
+  <div class="acciones"><button class="boton primario">Dar de alta</button></div>
+</div></form>
+<section class="tarjeta"><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Puesto</th><th>Hotel</th><th>Sección</th><th>Último acceso</th><th>Estado</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for u in gente %}<tr>
+    <td><div class="fila nowrap">{{ avatar(u.nombre) }}<div><div>{{ u.nombre }}</div><div class="mudo peq">{{ u.email }}</div></div></div></td>
+    <td>{{ NOMBRES_ROL.get(u.rol, u.rol) }}{% if u.horas_semana < 40 %} <span class="mudo peq">· {{ u.horas_semana }} h</span>{% endif %}</td><td>{{ nhoteles.get(u.hotel_id, "Todos") }}</td><td>{{ nsecciones.get(u.seccion_id, "—") }}</td>
+    <td data-valor="{{ u.ultimo_acceso.isoformat() if u.ultimo_acceso else '' }}">{{ u.ultimo_acceso|fecha if u.ultimo_acceso else "Nunca" }}</td>
+    <td>{% if not u.activo %}<span class="chip">De baja</span>{% elif not u.password_hash %}<span class="chip s-pendiente">Sin activar</span>{% else %}<span class="chip s-revisada">Activa</span>{% endif %}{% if u.totp_activo %} {{ icono("escudo", "p") }}{% endif %}</td>
+    <td>{% if u.rol in roles_alta %}
+      <details class="asignador"><summary class="boton p">Editar</summary>
+        <form class="asignador-menu formulario-persona" method="post" action="/admin/personal/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="campo"><label>Nombre<input name="nombre" value="{{ u.nombre }}" maxlength="120"></label></div>
+          <div class="campo"><label>Teléfono<input name="telefono" value="{{ u.telefono }}" maxlength="40"></label></div>
+          <div class="campo"><label>Puesto<select name="rol">{% for r in roles_alta %}<option value="{{ r }}" {{ "selected" if u.rol == r }}>{{ NOMBRES_ROL[r] }}</option>{% endfor %}</select></label></div>
+          <div class="campo"><label>Hotel<select name="hotel"><option value="">Todos</option>{% for x in hoteles %}<option value="{{ x.id }}" {{ "selected" if u.hotel_id == x.id }}>{{ x.nombre }}</option>{% endfor %}</select></label></div>
+          <div class="campo"><label>Horas semanales<input name="horas_semana" value="{{ u.horas_semana }}" inputmode="numeric"></label></div>
+          <div class="campo"><label>Sección habitual<select name="seccion"><option value="">Ninguna</option>{% for x in secciones %}<option value="{{ x.id }}" {{ "selected" if u.seccion_id == x.id }}>{{ nhoteles.get(x.hotel_id, "") }} · {{ x.nombre }}</option>{% endfor %}</select></label></div>
+          <label class="casilla"><input type="checkbox" name="registra_jornada" value="1" {{ "checked" if u.registra_jornada }}><span>Ficha la jornada</span></label>
+          <label class="casilla"><input type="checkbox" name="exige_2fa" value="1" {{ "checked" if u.exige_2fa }}><span>Doble factor obligatorio</span></label>
+          <label class="casilla"><input type="checkbox" name="activo" value="1" {{ "checked" if u.activo }}><span>Activa</span></label>
+          <div class="fila mt-p"><button class="boton p primario">Guardar</button></div>
+        </form></details>
+      <form method="post" action="/admin/personal/{{ u.id }}/enlace" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" title="Enlace para poner contraseña">{{ icono("llave", "p") }}</button></form>
+      <form method="post" action="/admin/personal/{{ u.id }}/cerrar-sesiones" class="enlinea" data-confirmar="Se cerrarán sus sesiones abiertas en todos los dispositivos." data-boton="Cerrar sesiones"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" title="Cerrar sus sesiones">{{ icono("salir", "p") }}</button></form>
+    {% endif %}</td></tr>{% endfor %}
+  </tbody></table></div></div></section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Día preparado{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Día preparado</h1><div class="sub">{{ hotel.nombre }} · {{ fecha|fecha }}</div></div></div>
+<p class="mudo">Revisa los avisos de arriba: esas filas no se han tenido en cuenta.</p>
+<div class="acciones izq">
+  <a class="boton" href="/preparar?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}">Volver a preparar</a>
+  {% if es_gobernanza(sesion.rol) %}<a class="boton primario" href="/reparto?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}">Ir al reparto</a>
+  {% else %}<a class="boton primario" href="/recepcion?hotel={{ hotel.id }}&fecha={{ fecha.isoformat() }}">Ir a recepción</a>{% endif %}
+</div>
+{% endblock %}

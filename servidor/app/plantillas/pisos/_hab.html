@@ -1,0 +1,9 @@
+{#- Casilla de una habitación en el panel. h = habitación, x = servicio del día (o None). #}
+{% set clase = "bloq" if h.bloqueo else (h.ocupacion ~ " " ~ h.limpieza) %}
+<a class="hab {{ clase }}{{ ' vip' if x and x.vip }}" href="/habitaciones/{{ h.id }}" title="{{ h.numero }} · {{ OCUPACION[h.ocupacion] }} · {{ LIMPIEZA[h.limpieza] }}{{ ' · ' ~ BLOQUEOS[h.bloqueo] if h.bloqueo }}{% if x %} · {{ TIPOS_SERVICIO[x.tipo] }} · {{ ESTADOS_SERVICIO[x.estado] }}{% if x.asignado_id %} · {{ nombres.get(x.asignado_id, '') }}{% endif %}{% endif %}">
+  <span class="num">{{ h.numero }}</span>
+  {% if x %}<span class="tipo t-{{ x.tipo }}">{{ {"salida": "S", "salida_entrada": "S+L", "cliente": "C", "llegada": "L", "vacia": "V", "fondo": "F"}[x.tipo] }}</span>{% endif %}
+  <span class="estado">{% if h.bloqueo %}{{ "F. orden" if h.bloqueo == "fuera_orden" else "F. servicio" }}{% elif x %}{{ ESTADOS_SERVICIO[x.estado] }}{% else %}{{ LIMPIEZA[h.limpieza] }}{% endif %}</span>
+  {% if x and x.asignado_id %}<span class="quien">{{ (nombres.get(x.asignado_id, '?')).split()|map("first")|join("")|upper }}</span>{% endif %}
+  {% if x and x.tipo in ("salida", "salida_entrada") and not x.salida_hecha %}<span class="marca-salida" title="El cliente aún no ha salido">⌛</span>{% endif %}
+</a>

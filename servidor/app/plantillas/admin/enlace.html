@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Enlace de acceso{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>{{ "Enlace de invitación" if tipo == "invitacion" else "Enlace para poner contraseña nueva" }}</h1>
+  <div class="sub">{{ u.nombre }} · {{ u.email }} · caduca en {{ "72" if tipo == "invitacion" else "24" }} horas · de un solo uso</div></div>
+  <a class="boton" href="/admin/personal">Volver</a></div>
+<section class="tarjeta"><div class="cuerpo">
+  <p class="mudo">Pásaselo solo a esa persona (WhatsApp, SMS o en mano). No se ha enviado por correo.</p>
+  <div class="campo"><input id="enlace" value="{{ enlace }}" readonly aria-label="Enlace de acceso"></div>
+  <div class="acciones"><button type="button" class="boton primario" data-copiar="enlace">{{ icono("documento", "p") }} Copiar</button></div>
+</div></section>
+{% endblock %}

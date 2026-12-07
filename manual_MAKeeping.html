@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de MAKeeping</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#1d4ed8;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MAKeeping</div>
+  <div class="nav-subtitle">Manual general · versión 0.3.0</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Características principales</a></li>
+    <li><a href="#requisitos">3. Requisitos del sistema</a></li>
+    <li><a href="#instalacion">4. Instalación y lanzamiento</a></li>
+    <li><a href="#interfaz">5. Descripción de la interfaz</a></li>
+    <li><a href="#parametros">6. Referencia de puestos y ajustes</a></li>
+    <li><a href="#ejemplos">7. Ejemplos de uso</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de MAKeeping</h1>
+  <div class="version">Versión 0.3.0 · Masoft.es · 31/10/2026</div>
+  <div class="tagline">Gestión del departamento de pisos para hoteles y empresas de limpieza: habitaciones, reparto, revisión, incidencias, cuadrante con optimizador de descansos, ausencias, vacaciones, fichaje y aplicación móvil.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p><strong>MAKeeping</strong> es un programa de gestión de <em>housekeeping</em> (departamento de pisos) para hoteles con plantilla propia y para empresas externas de limpieza. Organiza el día de pisos —qué habitaciones hay que hacer, quién las hace, cuáles están listas para vender— y el equipo: el cuadrante mensual de turnos, las ausencias, las vacaciones y el control horario.</p>
+<p>Funciona en el navegador y con una aplicación Android para el personal. Es <strong>multiempresa</strong>: una instalación atiende a varios hoteles y empresas, cada una con sus datos separados.</p>
+<p>Está pensado a partir de las quejas habituales con otros programas del sector: aquí los minutos por habitación son solo una referencia para repartir la carga (nunca un cronómetro), el reparto se hace en bloques seguidos por planta, la camarera elige el orden, puede pedir más tiempo cuando una habitación está peor de lo normal, no hay GPS y las fotos se envían sin ubicación.</p>
+<div class="alert-info">Este es el manual general. El uso diario de cada puesto está en su manual: <code>manual_superadmin_MAKeeping.html</code>, <code>manual_direccion_MAKeeping.html</code>, <code>manual_gobernanta_MAKeeping.html</code>, <code>manual_recepcion_MAKeeping.html</code> y <code>manual_personal_MAKeeping.html</code>. La instalación, en <code>INSTALL\GUIA_INSTALACION_MAKeeping.html</code>.</div>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Características principales</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128719;</div><div class="feature-text"><strong>Habitaciones</strong><span>Plano por plantas con el estado de cada una: ocupada o vacía, sucia, limpia o revisada, bloqueada.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128197;</div><div class="feature-text"><strong>Preparar el día</strong><span>Salidas, llegadas con hora y VIP escritas a mano o importadas del listado de recepción (Excel o CSV).</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9878;</div><div class="feature-text"><strong>Reparto equilibrado</strong><span>Por carga de referencia, en bloques seguidos por planta o sección y con tope opcional de habitaciones.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9989;</div><div class="feature-text"><strong>Revisión</strong><span>Salidas, VIP y una al azar por camarera; lista de revisión configurable; devolver para repasar.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128295;</div><div class="feature-text"><strong>Incidencias</strong><span>Para mantenimiento, valet, lencería, pisos o recepción, con foto y opción de dejar la habitación fuera de orden.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128188;</div><div class="feature-text"><strong>Objetos olvidados</strong><span>Registro con lugar de custodia, objetos de valor y cierre como entregado o desechado.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128467;</div><div class="feature-text"><strong>Cuadrante mensual</strong><span>Del equipo y de cada persona, con optimizador de descansos, comprobación legal y publicación.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127965;</div><div class="feature-text"><strong>Ausencias y vacaciones</strong><span>Solicitudes, cambios de turno entre compañeras y plan de vacaciones con plazas y sorteo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Control horario</strong><span>Fichaje inalterable (art. 34.9 ET), correcciones con motivo y acceso temporal para la Inspección.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128200;</div><div class="feature-text"><strong>Carga de trabajo</strong><span>Informe trimestral por persona y medición agregada de tiempos para el Comité de Seguridad y Salud.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128241;</div><div class="feature-text"><strong>Aplicación móvil</strong><span>Hoy, mi hoja, incidencias con foto y cuadrante; funciona sin cobertura y envía después.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128274;</div><div class="feature-text"><strong>Seguridad</strong><span>Datos de cada empresa separados en la base de datos, doble factor, sesiones caducadas y registro de actividad.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos del sistema</h2>
+<table>
+  <tr><th>Elemento</th><th>Necesario</th><th>Notas</th></tr>
+  <tr><td>Servidor</td><td>Linux x86_64 o Windows 10/11/Server con WSL2; 2 GB de memoria (4 recomendados), 20 GB de disco</td><td>Se instala con el paquete de <code>INSTALL</code>, también sin internet.</td></tr>
+  <tr><td>Dominio</td><td>El de la plataforma y el de cada empresa</td><td>Lo más cómodo: subdominios de la plataforma con DNS comodín.</td></tr>
+  <tr><td>Navegador</td><td>Chrome, Edge, Firefox o Safari actuales</td><td>Ordenador, tableta o móvil.</td></tr>
+  <tr><td>Aplicación móvil</td><td>Android 8.0 o posterior</td><td>Se descarga desde <em>Mi perfil</em> y se vincula con un código QR.</td></tr>
+</table>
+</section>
+
+<section id="instalacion">
+<h2>4. Instalación y lanzamiento</h2>
+<p>MAKeeping se instala con el paquete de la carpeta <code>INSTALL</code>, que pregunta todo lo necesario (cómo se llega, dominio, certificado, superadministrador) y deja el servicio en marcha. Todo el detalle está en <code>GUIA_INSTALACION_MAKeeping.html</code>.</p>
+<div class="flow"><div class="flow-step">Instalar el paquete</div><div class="flow-step">Superadministrador</div><div class="flow-step">Nueva empresa</div><div class="flow-step">Dirección</div><div class="flow-step">Hoteles y personal</div><div class="flow-step">Día a día</div></div>
+<ol>
+  <li><strong>Superadministrador</strong>: entra en <code>https://DOMINIO/plataforma/login</code> y da de alta cada empresa (ver <code>manual_superadmin_MAKeeping.html</code>).</li>
+  <li><strong>Dirección</strong>: con su enlace de invitación entra, crea hoteles, plantas, secciones y habitaciones, da de alta al personal y revisa los ajustes (ver <code>manual_direccion_MAKeeping.html</code>).</li>
+  <li><strong>Gobernanza</strong>: configura turnos y cobertura, hace el cuadrante y organiza cada día.</li>
+</ol>
+</section>
+
+<section id="interfaz">
+<h2>5. Descripción de la interfaz</h2>
+<p>Barra superior con el nombre de la empresa, el fichaje de hoy, la campana de avisos y tu nombre (Mi perfil, salir). A la izquierda, el menú: cada puesto ve solo lo suyo.</p>
+<table>
+  <tr><th>Apartado</th><th>Qué hay</th><th>Lo ven</th></tr>
+  <tr><td>Inicio</td><td>Resumen de tu puesto: carga del equipo hoy, quién trabaja, próximas ausencias, tu semana, tus solicitudes, lo de tu departamento.</td><td>Todos</td></tr>
+  <tr><td>Habitaciones</td><td>Plano por plantas y ficha de cada habitación.</td><td>Gobernanza, recepción y mantenimiento</td></tr>
+  <tr><td>Preparar el día · Recepción</td><td>Salidas, llegadas y VIP; confirmar salidas y entradas; vacías listas para vender.</td><td>Gobernanza y recepción</td></tr>
+  <tr><td>Reparto · Revisión</td><td>Quién trabaja, reparto por carga y revisión de habitaciones hechas.</td><td>Gobernanza</td></tr>
+  <tr><td>Mi hoja</td><td>Las habitaciones de hoy de cada persona.</td><td>Camareras y gobernanza</td></tr>
+  <tr><td>Cuadrante</td><td>Cuadrante del equipo, optimizar, comprobar, publicar; turnos, cobertura y festivos.</td><td>Gobernanza</td></tr>
+  <tr><td>Mi cuadrante · Ausencias · Vacaciones</td><td>Tu mes, tus solicitudes, cambios de turno y plan de vacaciones.</td><td>Todos</td></tr>
+  <tr><td>Carga de trabajo</td><td>Informe por persona y medición agregada de tiempos.</td><td>Dirección, gobernanta y prevención</td></tr>
+  <tr><td>Incidencias · Objetos olvidados</td><td>Averías, faltas y encargos; objetos encontrados.</td><td>Todos</td></tr>
+  <tr><td>Control horario</td><td>Fichaje propio; el del equipo y las correcciones para quien lo gestiona.</td><td>Quien ficha; dirección, gobernanta y administración</td></tr>
+  <tr><td>Administración</td><td>Personal y hoteles (dirección y gobernanta); ajustes y actividad (dirección).</td><td>Dirección y gobernanta</td></tr>
+</table>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de puestos y ajustes</h2>
+<p>Cada persona tiene un <strong>puesto</strong>, que decide lo que ve y puede hacer (se comprueba siempre en el servidor).</p>
+<table>
+  <tr><th>Puesto</th><th>Qué hace en MAKeeping</th></tr>
+  <tr><td><span class="param-name">Dirección</span></td><td>Todo lo de su empresa: administración, ajustes, actividad, cuadrante, informes.</td></tr>
+  <tr><td><span class="param-name">Gobernanta/e</span></td><td>Organiza pisos: preparar, repartir, revisar, cuadrante, ausencias, vacaciones; da de alta a su equipo.</td></tr>
+  <tr><td><span class="param-name">Subgobernanta/e</span></td><td>Como la gobernanta en el día a día y el cuadrante, sin administración.</td></tr>
+  <tr><td><span class="param-name">Recepción</span></td><td>Preparar el día, confirmar salidas y entradas, prioridades, vacías listas para vender.</td></tr>
+  <tr><td><span class="param-name">Camarera/o de pisos</span></td><td>Su hoja de habitaciones, incidencias, su cuadrante y solicitudes.</td></tr>
+  <tr><td><span class="param-name">Valet · Lencería · Mantenimiento</span></td><td>Atienden las incidencias de su departamento.</td></tr>
+  <tr><td><span class="param-name">Limpieza de zonas comunes</span></td><td>Incidencias, su cuadrante y solicitudes.</td></tr>
+  <tr><td><span class="param-name">Administración de personal</span></td><td>Control horario de todo el equipo (correcciones, Inspección). Sin aplicación móvil.</td></tr>
+  <tr><td><span class="param-name">Delegada/o de prevención</span></td><td>Solo consulta el informe de carga de trabajo. Sin aplicación móvil.</td></tr>
+</table>
+<p>Los <strong>ajustes</strong> de la empresa (minutos de referencia, tope de habitaciones, reglas del cuadrante, control horario) se describen en <code>manual_direccion_MAKeeping.html</code>.</p>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos de uso</h2>
+<h3>Un día de pisos</h3>
+<pre><span class="comment"># del listado de recepción a la habitación revisada</span>
+<span class="cmd">Recepción · Preparar el día</span>  <span class="string">Salidas 101, 105; llegadas 104 15:00; VIP 104</span>
+<span class="cmd">Gobernanta · Reparto</span>         <span class="string">Quién trabaja: Lucía, Ana · Repartir lo pendiente</span>
+<span class="cmd">Camarera · Mi hoja</span>           <span class="string">101 Empezar · Hecha</span>
+<span class="cmd">Recepción · Recepción</span>        <span class="string">105 Ha salido (la camarera ya puede entrar)</span>
+<span class="cmd">Gobernanta · Revisión</span>        <span class="string">101 Correcta → revisada, lista para vender</span></pre>
+<h3>Cuadrante del mes</h3>
+<pre><span class="cmd">Cuadrante</span>                          <span class="string">Optimizar · Respetar lo que he puesto a mano</span>
+<span class="cmd">Comprobación legal y de cobertura</span>  <span class="string">Sin avisos</span>
+<span class="cmd">Publicar</span>                           <span class="string">Cada persona recibe el aviso y ve su mes</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>No puedo entrar</td><td>Contraseña o correo erróneos, o cuenta desactivada.</td><td>Pide a dirección o a tu gobernanta un enlace nuevo (Personal › Editar).</td></tr>
+  <tr><td>El enlace de invitación no vale</td><td>Han pasado más de 72 horas o ya se usó.</td><td>Pide uno nuevo.</td></tr>
+  <tr><td>No veo un apartado del menú</td><td>Tu puesto no lo tiene.</td><td>Consulta la tabla de puestos; el puesto lo cambia dirección.</td></tr>
+  <tr><td>No veo mi cuadrante</td><td>Aún no se ha publicado.</td><td>La gobernanza lo publica con antelación (ajuste <em>Días de antelación</em>).</td></tr>
+  <tr><td>La aplicación no conecta</td><td>Dirección sin https o certificado no válido; o sin cobertura.</td><td>Vincula de nuevo con el QR; lo pendiente se envía al volver la cobertura.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Cada empresa (hotel o empresa de limpieza) es responsable del tratamiento de los datos de su personal; quien opera la instalación es encargado del tratamiento. MAKeeping ayuda a cumplir las normas laborales, pero las cifras del cuadrante son ajustes que cada empresa debe adaptar a <strong>su</strong> convenio.</div>
+<div class="card"><div class="card-header">Limitaciones</div><ul>
+  <li>Software libre y gratuito con licencia MIT (LICENCIA.txt).</li>
+  <li>Los minutos por tipo de habitación son una referencia para repartir la carga: no son un cronómetro ni una cuota.</li>
+  <li>Las reglas del cuadrante vienen preparadas con el convenio de hostelería de Santa Cruz de Tenerife 2025-2028; en otra provincia hay que revisar los ajustes.</li>
+  <li>El registro de jornada no se puede borrar ni modificar: las correcciones quedan anotadas aparte, con su motivo.</li>
+  <li>MAKeeping no envía correos: las invitaciones se pasan con un enlace.</li>
+</ul>
+</div>
+</section>
+
+<footer>MAKeeping · Manual de MAKeeping · versión 0.3.0 · actualizado el 31/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

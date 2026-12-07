@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vacio %}
+{% block titulo %}Actividad{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Actividad</h1><div class="sub">Las últimas 300 acciones registradas</div></div></div>
+<section class="tarjeta"><div class="cuerpo sin">{% if not filas %}<div class="cuerpo">{{ vacio("Sin actividad todavía.", "historial") }}</div>{% else %}
+<div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead><tbody>
+{% for a in filas %}<tr><td data-valor="{{ a.creado.isoformat() }}">{{ a.creado|fecha }} <span class="mudo peq">{{ a.creado|hora }}</span></td><td>{{ a.usuario_nombre or "—" }}</td>
+  <td>{{ a.accion|replace("_", " ")|capitalize }}</td><td class="mudo peq">{% for k, v in a.detalle.items() %}{{ k }}: {{ v }}{{ ", " if not loop.last }}{% endfor %}</td><td class="mudo peq">{{ a.ip or "" }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}</div></section>
+{% endblock %}

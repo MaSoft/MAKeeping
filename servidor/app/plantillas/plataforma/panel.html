@@ -1,0 +1,25 @@
+{% extends "plataforma/base.html" %}
+{% block titulo %}Empresas{% endblock %}
+{% block contenido %}
+<h1>Empresas</h1>
+<section class="tarjeta mb"><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Empresa</th><th>Tipo</th><th>Dominios</th><th>Estado</th><th>Alta</th></tr></thead><tbody>
+  {% for t in empresas %}<tr class="clic" data-href="/plataforma/empresas/{{ t.id }}"><td><a href="/plataforma/empresas/{{ t.id }}">{{ t.nombre }}</a> <span class="mudo peq">{{ t.slug }}</span></td>
+    <td>{{ TIPOS[t.tipo] }}</td><td>{% for d in doms.get(t.id, []) %}<span class="chip {{ 's-revisada' if d.verificado else 's-pendiente' }}">{{ d.host }}</span> {% endfor %}</td>
+    <td>{{ "Activa" if t.activo else "Desactivada" }}</td><td data-valor="{{ t.creado.isoformat() }}">{{ t.creado|fecha }}</td></tr>{% else %}<tr><td colspan="5" class="mudo">Ninguna todavía.</td></tr>{% endfor %}
+  </tbody></table></div></div></section>
+<form class="tarjeta" method="post" action="/plataforma/empresas"><div class="cab"><h2>Nueva empresa</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campos">
+    <div class="campo"><label for="n">Nombre</label><input id="n" name="nombre" required maxlength="160"></div>
+    <div class="campo"><label for="s">Identificador</label><input id="s" name="slug" required pattern="[a-z0-9][a-z0-9-]{1,58}[a-z0-9]" placeholder="hotel-mar-azul"></div>
+    <div class="campo"><label for="t">Tipo</label><select id="t" name="tipo">{% for k, v in TIPOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="z">Hora oficial</label><select id="z" name="zona">{% for k, v in ZONAS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="d">Dominio</label><input id="d" name="dominio" required placeholder="pisos.hotelmarazul.es"></div>
+    <div class="campo"><label for="an">Persona de dirección</label><input id="an" name="admin_nombre" required maxlength="120"></div>
+    <div class="campo"><label for="ae">Su correo</label><input id="ae" name="admin_email" type="email" required></div>
+  </div>
+  <p class="mudo peq">Un hotel se crea con su primer establecimiento; una empresa externa añade después los hoteles en los que trabaja.</p>
+  <div class="acciones"><button class="boton primario">Crear</button></div>
+</div></form>
+{% endblock %}

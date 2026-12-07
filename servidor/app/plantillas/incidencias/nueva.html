@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Nueva incidencia{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/incidencias">Incidencias</a></div><h1>Nueva incidencia</h1></div></div>
+<form class="tarjeta" method="post" action="/incidencias/nueva" enctype="multipart/form-data"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campos">
+    {% if hoteles|length > 1 %}<div class="campo"><label for="ho">Hotel</label><select id="ho" name="hotel">{% for x in hoteles %}<option value="{{ x.id }}" {{ "selected" if x.id == hotel.id }}>{{ x.nombre }}</option>{% endfor %}</select></div>
+    {% else %}<input type="hidden" name="hotel" value="{{ hotel.id }}">{% endif %}
+    <div class="campo"><label for="ha">Habitación</label><select id="ha" name="habitacion"><option value="">Zona común (escribe el lugar)</option>
+      {% for h in habs %}<option value="{{ h.id }}" {{ "selected" if habitacion == h.id|string }}>{{ h.numero }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="lu">Lugar</label><input id="lu" name="lugar" maxlength="120" placeholder="Pasillo 3.ª planta, office…"></div>
+    <div class="campo"><label for="de">Para</label><select id="de" name="destino">{% for k, v in DESTINOS.items() %}<option value="{{ k }}" {{ "selected" if destino == k }}>{{ v }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="campo"><label for="ds">Qué pasa</label><textarea id="ds" name="descripcion" rows="3" maxlength="1000" required placeholder="Grifo del lavabo gotea, falta un albornoz, cuna para la 305…"></textarea></div>
+  <div class="campo"><label for="fo">Foto (opcional)</label><input id="fo" name="foto" type="file" accept="image/*" capture="environment">
+    <span class="ayuda">Se guarda sin la ubicación del móvil.</span></div>
+  <div class="fila">
+    <label class="casilla"><input type="checkbox" name="urgente" value="1"><span>Urgente</span></label>
+    {% if sesion.rol in ("direccion", "gobernanta", "subgobernanta", "mantenimiento", "camarera") %}
+    <label class="casilla"><input type="checkbox" name="bloquea" value="1"><span>La habitación no se puede usar hasta arreglarlo (fuera de orden)</span></label>{% endif %}
+  </div>
+  <div class="acciones"><a class="boton" href="/incidencias">Cancelar</a><button class="boton primario">{{ icono("enviar", "p") }} Enviar</button></div>
+</div></form>
+{% endblock %}

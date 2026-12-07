@@ -1,0 +1,36 @@
+MAKeeping — Masoft.es (https://masoft.es)
+=========================================
+
+Gestión de pisos (housekeeping) multiempresa para hoteles y empresas de
+limpieza: habitaciones, reparto diario, revisión, incidencias, cuadrante con
+optimizador de descansos, ausencias, vacaciones, fichaje y aplicación móvil. Software libre y gratuito con licencia MIT (LICENCIA.txt).
+
+Necesitas
+---------
+- Un equipo Linux x86_64 de cualquier distribución (Ubuntu, Debian, Rocky,
+  Alma, RHEL, Fedora, openSUSE...), físico, virtual o VPS, con 4 GB de
+  memoria (2 GB como mínimo) y 20 GB libres. Docker se instala solo (del
+  repositorio oficial o, sin internet, desde docker/ de este paquete).
+  En Windows: INSTALAR_EN_WINDOWS.bat de la carpeta INSTALL (WSL2).
+- El dominio de la plataforma (p. ej. pisos.mihotel.es) apuntando al
+  equipo, y el de cada empresa que se dé de alta.
+
+Instalación rápida
+------------------
+    tar xzf makeeping-<versión>.tar.gz
+    cd makeeping-<versión>
+    sudo ./makeeping.sh instalar
+
+Pregunta cómo se llega a MAKeeping (publico: certificados automáticos;
+propio: tu certificado, mejor comodín; proxy: detrás de tu nginx/IIS;
+prueba: red local), el dominio de la plataforma y, al final, el correo,
+nombre y contraseña del superadministrador (muestra la clave del doble
+factor). Sin internet: añade --sin-internet. Todas las opciones: ./makeeping.sh
+Todo el detalle: GUIA_INSTALACION_MAKeeping.html.
+
+Después
+-------
+    sudo /opt/makeeping/makeeping.sh estado        ver cómo está
+    sudo /opt/makeeping/makeeping.sh copia         copia de seguridad (diaria a las 03:30)
+    sudo /opt/makeeping/makeeping.sh superadmin    crear o renovar el superadministrador
+    sudo /opt/makeeping/makeeping.sh               todas las órdenes

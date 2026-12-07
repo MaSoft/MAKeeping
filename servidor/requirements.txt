@@ -1,0 +1,35 @@
+# --- Web ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+jinja2>=3.1.4
+
+# --- Configuración y validación ---
+pydantic>=2.9.0
+pydantic-settings>=2.5.2
+email-validator>=2.2.0
+
+# --- Base de datos ---
+sqlalchemy>=2.0.35
+alembic>=1.13.3
+psycopg[binary]>=3.2.3
+
+# --- Seguridad ---
+bcrypt>=4.1.0
+pyjwt[crypto]>=2.9.0
+itsdangerous>=2.2.0
+cryptography>=43.0.1
+pyotp>=2.9.0
+slowapi>=0.1.9
+redis>=5.1.1
+
+# --- Documentos ---
+openpyxl>=3.1.5
+segno>=1.6.1
+pillow>=11.0.0
+# dnspython: comprobación del registro TXT al verificar el dominio de una empresa.
+dnspython>=2.7.0
+
+# --- Cuadrante ---
+# ortools: optimizador CP-SAT del cuadrante. Licencia Apache 2.0 (comprobada el 30/10/2026).
+ortools>=9.15.6755

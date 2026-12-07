@@ -1,0 +1,11 @@
+{% extends "plataforma/base.html" %}
+{% block titulo %}Empresa creada{% endblock %}
+{% block contenido %}
+<h1>{{ t.nombre }} creada</h1>
+<section class="tarjeta"><div class="cuerpo">
+  <p>Enlace de invitación para <strong>{{ u.nombre }}</strong> ({{ u.email }}). Caduca en 72 horas y no se ha enviado por correo.</p>
+  <div class="campo"><input id="enlace" value="{{ enlace }}" readonly aria-label="Enlace de invitación"></div>
+  <p class="mudo peq">Funcionará cuando el dominio apunte a este servidor y esté verificado (ficha de la empresa).</p>
+  <div class="acciones"><button type="button" class="boton primario" data-copiar="enlace">Copiar</button><a class="boton" href="/plataforma/empresas/{{ t.id }}">Ir a la empresa</a></div>
+</div></section>
+{% endblock %}

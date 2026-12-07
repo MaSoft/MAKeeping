@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}{{ "Mi cuadrante" if propio else "Cuadrante de " ~ persona.nombre }}{% endblock %}
+{% set base_url = "/cuadrante/mio" if propio else "/cuadrante/persona/" ~ persona.id %}
+{% block contenido %}
+<div class="titulo-pagina no-imprimir">
+  <div>{% if not propio %}<div class="migas"><a href="/cuadrante?mes={{ mes }}">Cuadrante</a></div>{% endif %}
+    <h1>{{ "Mi cuadrante" if propio else persona.nombre }} · {{ nombre_mes }}</h1>
+    <div class="sub">{{ NOMBRES_ROL[persona.rol] }} · {{ persona.horas_semana }} h semanales
+      {% if propio %}· {% if publicado_hasta %}publicado hasta el {{ publicado_hasta|fecha }}{% else %}aún sin publicar{% endif %}{% endif %}</div></div>
+  <div class="fila">
+    {% if propio %}<a class="boton" href="/ausencias">{{ icono("bandeja", "p") }} Pedir vacaciones o un permiso</a>{% endif %}
+    <button class="boton" type="button" data-imprimir>{{ icono("documento", "p") }} Imprimir</button>
+  </div>
+</div>
+<h1 class="solo-imprimir">Cuadrante de {{ persona.nombre }} · {{ nombre_mes }}</h1>
+<div class="periodo no-imprimir">
+  <div class="fila nowrap">
+    <a class="boton" href="{{ base_url }}?mes={{ anterior }}" aria-label="Mes anterior">{{ icono("izquierda", "p") }}</a>
+    <a class="boton" href="{{ base_url }}?mes={{ hoy.strftime('%Y-%m') }}">Este mes</a>
+    <a class="boton" href="{{ base_url }}?mes={{ siguiente }}" aria-label="Mes siguiente">{{ icono("derecha", "p") }}</a>
+  </div>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Días de trabajo</div><div class="valor">{{ resumen.trabajados }}</div><div class="detalle">{{ "%g"|format(resumen.horas|round(1)) }} horas</div></div>
+  <div class="kpi verde"><div class="etiqueta">Días libres</div><div class="valor">{{ resumen.libres }}</div><div class="detalle">{{ resumen.findes }} fines de semana completos</div></div>
+  <div class="kpi"><div class="etiqueta">Vacaciones y permisos</div><div class="valor">{{ resumen.ausencias }}</div></div>
+  <div class="kpi"><div class="etiqueta">Festivos trabajados</div><div class="valor">{{ resumen.festivos_trabajados }}</div><div class="detalle">a compensar</div></div>
+</div>
+<div class="agenda rejilla-7 agenda-mes calendario-persona">
+  {% for n in NOMBRES_DIA %}<div class="cab-dia">{{ n[:3] }}<span class="ocultar-movil">{{ n[3:] }}</span></div>{% endfor %}
+  {% for semana in semanas %}{% for d in semana %}{% set x = celdas.get(d) %}
+  <div class="zona-dia {{ 'fuera' if d.month != desde.month }} {{ 'hoy' if d == hoy }} {{ 'festivo' if d in fest }}">
+    <span class="num-dia">{{ d.day }}</span>
+    {% if d.month == desde.month %}
+      {% if x is none %}<span class="mudo peq">—</span>
+      {% elif x.tipo == "turno" and x.turno_id in tmap %}{% set t = tmap[x.turno_id] %}
+        <div class="bloque-turno c-{{ t.color }}"><strong>{{ t.codigo }}</strong> {{ t.nombre }}<div class="peq">{{ t.inicio }}–{{ t.fin }}{% if t.inicio2 %} y {{ t.inicio2 }}–{{ t.fin2 }}{% endif %}</div></div>
+      {% else %}<div class="bloque-turno tipo-{{ x.tipo }}"><strong>{{ CODIGOS_DIA[x.tipo] }}</strong> {{ TIPOS_DIA[x.tipo] }}</div>{% endif %}
+      {% if d in fest %}<div class="peq festivo-nombre">{{ fest[d] }}</div>{% endif %}
+    {% endif %}
+  </div>
+  {% endfor %}{% endfor %}
+</div>
+{% if cambios %}
+<section class="tarjeta mt"><div class="cab"><h2>Cambios comunicados</h2></div><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Día</th><th>Antes</th><th>Después</th><th>Motivo</th><th>Comunicado</th></tr></thead><tbody>
+  {% for c in cambios %}<tr><td data-valor="{{ c.fecha.isoformat() }}">{{ c.fecha|fecha }}</td><td>{{ c.antes }}</td><td>{{ c.despues }}</td><td>{{ c.motivo }}</td><td data-valor="{{ c.creado.isoformat() }}">{{ c.creado|fecha }} {{ c.creado|hora }}</td></tr>{% endfor %}
+  </tbody></table></div></div></section>
+{% endif %}
+{% endblock %}

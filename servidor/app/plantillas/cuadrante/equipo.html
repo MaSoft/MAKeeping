@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Cuadrante · {{ nombre_mes }}{% endblock %}
+{% set q = "hotel=" ~ hotel.id ~ "&depto=" ~ depto %}
+{% block contenido %}
+<div class="titulo-pagina no-imprimir">
+  <div><h1>Cuadrante · {{ nombre_mes }}</h1>
+    <div class="sub">{{ deptos[depto] }} · {{ hotel.nombre }} ·
+      {% if pub %}<span class="chip s-revisada">Publicado el {{ pub.publicado|fecha }}</span>{% else %}<span class="chip s-pendiente">Sin publicar</span>{% endif %}</div></div>
+  <div class="fila">
+    <a class="boton" href="/cuadrante/configuracion?{{ q }}">{{ icono("ajustes", "p") }} Turnos y cobertura</a>
+    <button class="boton primario" type="button" data-abrir-dialogo="dlg-optimizar">{{ icono("chispa", "p") }} Optimizar</button>
+  </div>
+</div>
+<h1 class="solo-imprimir">Cuadrante {{ deptos[depto] }} · {{ hotel.nombre }} · {{ nombre_mes }}</h1>
+<div class="periodo no-imprimir">
+  {% if deptos|length > 1 %}<nav class="segmentos" aria-label="Departamento">{% for k, v in deptos.items() %}<a href="/cuadrante?hotel={{ hotel.id }}&mes={{ mes }}&depto={{ k }}" class="{{ 'activo' if depto == k }}">{{ v }}</a>{% endfor %}</nav>{% endif %}
+  <div class="fila nowrap">
+    <a class="boton" href="/cuadrante?{{ q }}&mes={{ anterior }}" aria-label="Mes anterior">{{ icono("izquierda", "p") }}</a>
+    <a class="boton" href="/cuadrante?{{ q }}&mes={{ hoy.strftime('%Y-%m') }}">Este mes</a>
+    <a class="boton" href="/cuadrante?{{ q }}&mes={{ siguiente }}" aria-label="Mes siguiente">{{ icono("derecha", "p") }}</a>
+  </div>
+  {% if hoteles|length > 1 %}<form method="get" action="/cuadrante" data-auto class="fila nowrap"><input type="hidden" name="mes" value="{{ mes }}"><input type="hidden" name="depto" value="{{ depto }}">
+    <select name="hotel" aria-label="Hotel">{% for x in hoteles %}<option value="{{ x.id }}" {{ "selected" if x.id == hotel.id }}>{{ x.nombre }}</option>{% endfor %}</select></form>{% endif %}
+  <span class="crece"></span>
+  <div class="fila nowrap">
+    <a class="boton" href="#comprobacion">{{ icono("escudo", "p") }} Comprobación{% if graves %} <span class="contador rojo">{{ graves }}</span>{% endif %}</a>
+    <a class="boton" href="/cuadrante/excel?{{ q }}&mes={{ mes }}">{{ icono("descargar", "p") }} Excel</a>
+    <button class="boton" type="button" data-imprimir>{{ icono("documento", "p") }} Imprimir</button>
+    <form method="post" action="/cuadrante/publicar" data-confirmar="Cada persona recibirá un aviso. Después, los cambios de días ya publicados exigirán un motivo y se le comunicarán por escrito." data-boton="Publicar">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="depto" value="{{ depto }}"><input type="hidden" name="mes" value="{{ mes }}">
+      <button class="boton verde" {{ "disabled" if not gente }}>{{ icono("enviar", "p") }} Publicar</button></form>
+  </div>
+</div>
+{% if sin_cobertura %}<div class="alerta info no-imprimir">{{ icono("info") }}<div>Aún no has puesto la cobertura mínima (cuántas personas hacen falta en cada turno). Sin ella, el optimizador solo reparte los descansos. <a href="/cuadrante/configuracion?{{ q }}">Ponerla</a></div></div>{% endif %}
+
+{% if not gente %}{{ vacio("No hay personas en este departamento. Dalas de alta en Personal.", "usuarios") }}{% else %}
+<div class="cuadrante-contenedor">
+<table class="cuadrante">
+  <thead><tr>
+    <th class="col-persona" data-ordenar="no">Persona</th>
+    {% for d in dias %}<th class="dia{{ ' finde' if d.weekday() >= 5 }}{{ ' festivo' if d in fest }}{{ ' hoy' if d == hoy }}" title="{{ NOMBRES_DIA[d.weekday()] }} {{ d|fecha }}{{ ' · ' ~ fest[d] if d in fest }}" data-ordenar="no"><span>{{ NOMBRES_DIA[d.weekday()][:1] }}</span>{{ d.day }}</th>{% endfor %}
+    <th class="resumen" title="Horas del mes" data-ordenar="no">Horas</th><th class="resumen" title="Días libres" data-ordenar="no">Lib.</th><th class="resumen" title="Fines de semana libres completos" data-ordenar="no">Findes</th><th class="resumen" title="Festivos trabajados (a compensar)" data-ordenar="no">Fest.</th>
+  </tr></thead>
+  <tbody>
+  {% for u in gente %}{% set r = resumen[u.id] %}
+  <tr>
+    <th class="col-persona"><a href="/cuadrante/persona/{{ u.id }}?mes={{ mes }}">{{ u.nombre }}</a><span class="mudo peq">{{ NOMBRES_ROL[u.rol] }}{% if u.horas_semana < 40 %} · {{ u.horas_semana }} h{% endif %}</span></th>
+    {% for d in dias %}{% set x = celdas.get((u.id, d)) %}
+    {% set codigo = (tmap[x.turno_id].codigo if x and x.tipo == "turno" and x.turno_id in tmap else CODIGOS_DIA.get(x.tipo, "") if x else "") %}
+    <td class="dia{{ ' finde' if d.weekday() >= 5 }}{{ ' festivo' if d in fest }}{{ ' pasado' if d < hoy }}">
+      <button type="button" class="celda {{ ('c-' ~ tmap[x.turno_id].color) if x and x.tipo == 'turno' and x.turno_id in tmap else ('tipo-' ~ x.tipo) if x else 'vacia' }}{{ ' fija' if x and (x.bloqueado or x.origen == 'manual') }}"
+        data-celda data-persona="{{ u.id }}" data-nombre="{{ u.nombre }}" data-fecha="{{ d.isoformat() }}" data-dia="{{ NOMBRES_DIA[d.weekday()] }} {{ d|fecha }}"
+        data-publicado="{{ '1' if pub and pub.desde <= d <= pub.hasta and d >= hoy else '' }}"
+        title="{{ u.nombre }} · {{ NOMBRES_DIA[d.weekday()] }} {{ d|fecha }}{% if x %} · {{ tmap[x.turno_id].nombre ~ ' ' ~ tmap[x.turno_id].inicio ~ '-' ~ tmap[x.turno_id].fin if x.tipo == 'turno' and x.turno_id in tmap else TIPOS_DIA[x.tipo] }}{% if x.origen == 'manual' %} (puesto a mano){% endif %}{% endif %}">{{ codigo or "·" }}</button>
+    </td>
+    {% endfor %}
+    <td class="resumen">{{ "%g"|format(r.horas|round(1)) }}</td><td class="resumen">{{ r.libres }}</td><td class="resumen">{{ r.findes }}</td><td class="resumen">{{ r.festivos_trabajados or "" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+  {% for t, fila in pie %}
+  <tr><th class="col-persona"><span class="turno-c c-{{ t.color }}">{{ t.codigo }}</span> {{ t.nombre }}</th>
+    {% for hay, minimo in fila %}<td class="dia cobertura{{ ' falta' if hay < minimo }}" title="{{ hay }} personas{{ ' (mínimo ' ~ minimo ~ ')' if minimo }}">{{ hay }}{% if minimo %}<small>/{{ minimo }}</small>{% endif %}</td>{% endfor %}
+    <td colspan="4"></td></tr>
+  {% endfor %}
+  </tfoot>
+</table>
+</div>
+<div class="leyenda-cuadrante">
+  {% for t in turnos %}<span><i class="turno-c c-{{ t.color }}">{{ t.codigo }}</i>{{ t.nombre }} {{ t.inicio }}–{{ t.fin }}{% if t.inicio2 %} y {{ t.inicio2 }}–{{ t.fin2 }}{% endif %}</span>{% endfor %}
+  {% for k, v in CODIGOS_DIA.items() %}<span><i class="tipo-{{ k }}">{{ v }}</i>{{ TIPOS_DIA[k] }}</span>{% endfor %}
+  <span class="no-imprimir"><i class="celda-muestra fija"></i>Puesto a mano: el optimizador lo respeta</span>
+</div>
+{% endif %}
+
+<section id="comprobacion" class="tarjeta mt no-imprimir"><div class="cab"><h2>Comprobación legal y de cobertura</h2>
+  <span class="mudo peq">Con las reglas de Ajustes ({{ antelacion }} días de antelación para publicar)</span></div><div class="cuerpo">
+  {% if not avisos %}<div class="alerta ok">{{ icono("check") }}<div>Todo correcto: descansos, días seguidos, horas y cobertura.</div></div>
+  {% else %}<ul class="lista-avisos">{% for a in avisos[:80] %}<li class="{{ 'grave' if a.grave }}">{{ icono("aviso" if a.grave else "info", "p") }} {{ a.texto }}</li>{% endfor %}</ul>
+    {% if avisos|length > 80 %}<p class="mudo peq">… y {{ avisos|length - 80 }} más.</p>{% endif %}{% endif %}
+</div></section>
+
+<dialog id="dlg-optimizar">
+  <form method="post" action="/cuadrante/optimizar"><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}"><input type="hidden" name="depto" value="{{ depto }}"><input type="hidden" name="mes" value="{{ mes }}">
+    <h2>Optimizar {{ nombre_mes }}</h2>
+    <p class="mudo">Busca la mejor combinación que cumpla la cobertura mínima y las reglas de descanso, y da el mayor descanso posible repartido por igual:</p>
+    <ul class="lista-ventajas">
+      <li>{{ icono("check", "p") }} Días libres seguidos y fines de semana libres repartidos de forma justa</li>
+      <li>{{ icono("check", "p") }} Horas mínimas entre jornadas y máximo de días seguidos de tu convenio</li>
+      <li>{{ icono("check", "p") }} Respeta vacaciones, permisos, bajas y los deseos de librar que haya pedido el personal</li>
+      <li>{{ icono("check", "p") }} Pocos cambios de turno de un día a otro</li>
+    </ul>
+    <label class="casilla"><input type="checkbox" name="respetar" value="1" checked><span>Respetar lo que he puesto a mano</span></label>
+    <p class="mudo peq mt-p">Solo cambia los días que aún no han pasado. Tarda unos segundos.</p>
+  </div>
+  <div class="acciones"><button class="boton" type="button" data-cerrar-dialogo>Cancelar</button><button class="boton primario">{{ icono("chispa", "p") }} Optimizar</button></div></form>
+</dialog>
+
+<dialog id="dlg-celda">
+  <form method="post" action="/cuadrante/celda"><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hotel" value="{{ hotel.id }}">
+    <input type="hidden" name="persona" data-campo="persona"><input type="hidden" name="fecha" data-campo="fecha">
+    <h2 data-campo-texto="nombre"></h2><p class="mudo" data-campo-texto="dia"></p>
+    <div class="campo oculto" data-si-publicado><label for="motivo-celda">Motivo del cambio</label><input id="motivo-celda" name="motivo" maxlength="300" placeholder="Necesidad del servicio, enfermedad de una compañera…">
+      <span class="ayuda">Este día ya está publicado: el cambio queda por escrito y se le comunica.</span></div>
+    <div class="opciones-celda">
+      {% for t in turnos %}<button class="boton celda-opcion c-{{ t.color }}" name="valor" value="{{ t.id }}"><strong>{{ t.codigo }}</strong> {{ t.nombre }} <span class="mudo peq">{{ t.inicio }}–{{ t.fin }}</span></button>{% endfor %}
+      {% for k, v in CODIGOS_DIA.items() %}<button class="boton celda-opcion tipo-{{ k }}" name="valor" value="{{ k }}"><strong>{{ v }}</strong> {{ TIPOS_DIA[k] }}</button>{% endfor %}
+      <button class="boton celda-opcion" name="valor" value="borrar">Dejar sin asignar</button>
+    </div>
+  </div>
+  <div class="acciones"><button class="boton" type="button" data-cerrar-dialogo>Cancelar</button></div></form>
+</dialog>
+{% endblock %}

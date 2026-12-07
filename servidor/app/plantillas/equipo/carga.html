@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Carga de trabajo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina no-imprimir"><div><h1>Carga de trabajo de pisos</h1><div class="sub">{{ hotel.nombre }} · del {{ desde|fecha }} al {{ hasta|fecha }}</div></div>
+  <div class="fila">
+    <form method="get" data-auto class="fila nowrap"><input type="hidden" name="hotel" value="{{ hotel.id }}">
+      <select name="trimestre" aria-label="Trimestre">{% for k, v in opciones %}<option value="{{ k }}" {{ "selected" if k == clave }}>{{ v }}</option>{% endfor %}</select></form>
+    <a class="boton" href="/informes/carga.xlsx?hotel={{ hotel.id }}&trimestre={{ clave }}&desde={{ '' if clave else desde.isoformat() }}&hasta={{ '' if clave else hasta.isoformat() }}">{{ icono("descargar", "p") }} Excel</a>
+    <button class="boton" type="button" data-imprimir>{{ icono("documento", "p") }} Imprimir</button></div></div>
+<h1 class="solo-imprimir">Carga de trabajo de pisos · {{ hotel.nombre }} · {{ desde|fecha }} – {{ hasta|fecha }}</h1>
+<div class="alerta info">{{ icono("info") }}<div>Para el Comité de Seguridad y Salud y los delegados de prevención: el convenio pide analizar cada trimestre la carga de las camareras de pisos y medir los tiempos por tipo de limpieza. La medición se da siempre agregada (nunca por persona) y sirve para ajustar los minutos de referencia del reparto.</div></div>
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Habitaciones hechas</div><div class="valor">{{ habitaciones }}</div></div>
+  <div class="kpi"><div class="etiqueta">Personas</div><div class="valor">{{ personas }}</div></div>
+  {% for t, n in totales.most_common(4) %}<div class="kpi"><div class="etiqueta">{{ TIPOS_SERVICIO[t] }}</div><div class="valor">{{ n }}</div></div>{% endfor %}
+</div>
+<section class="tarjeta mb"><div class="cab"><h2>Por persona</h2><span class="mudo peq">Jornada de referencia {{ jornada|duracion }}{% if tope %} · tope de {{ tope }} habitaciones{% endif %}</span></div>
+  <div class="cuerpo sin">{% if not filas %}<div class="cuerpo">{{ vacio("No hay habitaciones hechas en este periodo.", "grafico") }}</div>{% else %}
+  <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Persona</th><th>Días</th><th>Habitaciones</th><th>Media/día</th><th title="Máximo de habitaciones en un día">Máximo</th>
+    <th>Salidas</th><th>Clientes</th><th>Llegadas</th><th>Carga media</th><th title="Días con más minutos de referencia que la jornada">&gt; jornada</th>{% if tope %}<th title="Días con más habitaciones que el tope">&gt; tope</th>{% endif %}<th title="Veces que pidió más tiempo porque la habitación estaba peor de lo normal">Más tiempo</th></tr></thead><tbody>
+  {% for f in filas %}<tr><td class="nowrap">{{ f.nombre }}</td><td>{{ f.dias }}</td><td>{{ f.habitaciones }}</td><td>{{ f.media }}</td><td>{{ f.maximo }}</td>
+    <td>{{ f.por_tipo.get("salida", 0) + f.por_tipo.get("salida_entrada", 0) }}</td><td>{{ f.por_tipo.get("cliente", 0) }}</td><td>{{ f.por_tipo.get("llegada", 0) }}</td>
+    <td data-valor="{{ f.minutos_media }}">{{ f.minutos_media|duracion }}</td><td class="{{ 'texto-peligro' if f.dias_sobre_jornada }}">{{ f.dias_sobre_jornada }}</td>
+    {% if tope %}<td class="{{ 'texto-peligro' if f.dias_sobre_tope }}">{{ f.dias_sobre_tope }}</td>{% endif %}<td>{{ f.extra_pedido }}{% if f.extra_minutos %} <span class="mudo peq">({{ f.extra_minutos }} min)</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}</div></section>
+<section class="tarjeta"><div class="cab"><h2>Medición de tiempos</h2><span class="mudo peq">De «Empezar» a «Hecha» · solo grupos con 10 mediciones o más</span></div>
+  <div class="cuerpo sin">{% if not medicion %}<div class="cuerpo">{{ vacio("Todavía no hay mediciones: se recogen cuando la camarera pulsa Empezar y Hecha.", "reloj") }}</div>{% else %}
+  <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Tipo de servicio</th><th>Tipo de habitación</th><th>Mediciones</th><th>Mediana</th><th title="Tres de cada cuatro tardan esto o menos">75 % en</th><th>Referencia actual</th><th>Diferencia</th></tr></thead><tbody>
+  {% for x in medicion %}<tr><td>{{ x.tipo }}</td><td>{{ x.tipo_hab }}</td><td>{{ x.n }}</td>
+    {% if x.suficiente %}<td>{{ x.mediana }} min</td><td>{{ x.p75 }} min</td><td>{{ x.referencia }} min</td>
+      <td class="{{ 'texto-peligro' if x.mediana > x.referencia * 1.1 }}">{{ "%+d"|format(x.mediana - x.referencia) }} min</td>
+    {% else %}<td colspan="4" class="mudo">Pocas mediciones para dar una cifra fiable</td>{% endif %}</tr>{% endfor %}
+  </tbody></table></div>{% endif %}</div>
+  {% if medicion %}<div class="cuerpo mudo peq">Si la mediana supera claramente la referencia, conviene subir los minutos de ese tipo en Ajustes: el reparto pondrá menos habitaciones por persona.</div>{% endif %}</section>
+{% endblock %}

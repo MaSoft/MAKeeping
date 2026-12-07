@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Ausencias{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Ausencias</h1><div class="sub">Vacaciones, permisos y días que prefieres librar</div></div>
+  <button class="boton primario" type="button" data-abrir-dialogo="dlg-ausencia">{{ icono("mas", "p") }} Nueva solicitud</button></div>
+{% if sesion.rol in ("direccion", "gobernanta", "subgobernanta") %}
+<section class="tarjeta mb"><div class="cab"><h2>Por resolver</h2><span class="mudo peq">{{ pendientes|length }}</span></div><div class="cuerpo{{ ' sin' if pendientes }}">
+  {% if not pendientes %}{{ vacio("No hay solicitudes pendientes.", "check") }}{% endif %}
+  {% for x, efecto in pendientes %}
+  <div class="solicitud">
+    <div class="fila entre"><div><strong>{{ nombres.get(x.usuario_id) }}</strong> · {{ TIPOS_SOLICITUD[x.tipo] }}{% if x.motivo %} ({{ x.motivo }}){% endif %}
+      <div class="mudo peq">{{ x.desde|fecha }}{% if x.hasta != x.desde %} al {{ x.hasta|fecha }} · {{ (x.hasta - x.desde).days + 1 }} días{% endif %} · pedida {{ x.creado|hace }}</div></div></div>
+    {% if x.comentario %}<p class="mt-p">{{ x.comentario }}</p>{% endif %}
+    {% if efecto %}<div class="alerta aviso mt-p">{{ icono("aviso") }}<div>Si la apruebas:<ul class="sin-margen">{% for e in efecto %}<li>{{ e }}</li>{% endfor %}</ul></div></div>
+    {% elif x.tipo != "librar" %}<div class="mudo peq mt-p">{{ icono("check", "p") }} No deja ningún turno por debajo del mínimo.</div>{% endif %}
+    {% if x.tipo == "librar" %}<div class="mudo peq mt-p">Es un deseo: el optimizador intentará que libre esos días.</div>{% endif %}
+    <form class="fila mt-p" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="respuesta" class="crece" maxlength="500" placeholder="Respuesta (opcional)" aria-label="Respuesta">
+      <button class="boton peligro" formaction="/ausencias/{{ x.id }}/rechazar">Rechazar</button>
+      <button class="boton verde" formaction="/ausencias/{{ x.id }}/aprobar">{{ icono("check", "p") }} Aprobar</button></form>
+  </div>
+  {% endfor %}
+</div></section>
+{% endif %}
+<div class="rejilla d2">
+<section class="tarjeta"><div class="cab"><h2>Mis solicitudes</h2></div><div class="cuerpo sin">
+  {% if not mias %}<div class="cuerpo">{{ vacio("Aún no has pedido nada.", "bandeja") }}</div>{% else %}
+  <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Qué</th><th>Fechas</th><th>Estado</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for x in mias %}<tr><td>{{ TIPOS_SOLICITUD[x.tipo] }}{% if x.motivo %}<div class="mudo peq">{{ x.motivo }}</div>{% endif %}</td>
+    <td data-valor="{{ x.desde.isoformat() }}">{{ x.desde|fecha }}{% if x.hasta != x.desde %}<div class="mudo peq">al {{ x.hasta|fecha }}</div>{% endif %}</td>
+    <td><span class="chip a-{{ x.estado }}">{{ ESTADOS_SOLICITUD[x.estado] }}</span>{% if x.respuesta %}<div class="mudo peq">{{ x.respuesta }}</div>{% endif %}</td>
+    <td>{% if x.estado == "pendiente" %}<form method="post" action="/ausencias/{{ x.id }}/anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Anular</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}</div></section>
+{% if recientes %}
+<section class="tarjeta"><div class="cab"><h2>Resueltas últimamente</h2></div><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Qué</th><th>Fechas</th><th>Estado</th></tr></thead><tbody>
+  {% for x in recientes %}<tr><td>{{ nombres.get(x.usuario_id) }}</td><td>{{ TIPOS_SOLICITUD[x.tipo] }}</td><td data-valor="{{ x.desde.isoformat() }}">{{ x.desde|fecha }}{% if x.hasta != x.desde %} al {{ x.hasta|fecha }}{% endif %}</td>
+    <td><span class="chip a-{{ x.estado }}">{{ ESTADOS_SOLICITUD[x.estado] }}</span></td></tr>{% endfor %}
+  </tbody></table></div></div></section>
+{% endif %}
+</div>
+
+<section class="tarjeta mt"><div class="cab"><h2>Cambios de turno con compañeras</h2>
+  {% if companeras %}<button class="boton" type="button" data-abrir-dialogo="dlg-intercambio">{{ icono("mas", "p") }} Proponer un cambio</button>{% endif %}</div>
+  <div class="cuerpo{{ ' sin' if aprobar_i or mios_i }}">
+  {% if not aprobar_i and not mios_i %}<p class="mudo">Si te viene mejor otro turno un día, propónselo a una compañera: si acepta y gobernanza lo aprueba, se cambia en el cuadrante de las dos.</p>{% endif %}
+  {% for x, fallos in aprobar_i %}
+  <div class="solicitud">
+    <div><strong>{{ nombres.get(x.solicitante_id) }}</strong> y <strong>{{ nombres.get(x.companera_id) }}</strong> cambian el {{ x.fecha|fecha }}{% if x.fecha_vuelta %} y el {{ x.fecha_vuelta|fecha }}{% endif %}
+      <div class="mudo peq">Las dos están de acuerdo{% if x.comentario %} · {{ x.comentario }}{% endif %}</div></div>
+    {% if fallos %}<div class="alerta peligro mt-p">{{ icono("aviso") }}<div>No se puede aprobar:<ul class="sin-margen">{% for f in fallos %}<li>{{ f }}</li>{% endfor %}</ul></div></div>
+    {% else %}<div class="mudo peq mt-p">{{ icono("check", "p") }} Cumple los descansos y las horas de las dos.</div>{% endif %}
+    <form class="fila mt-p" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="respuesta" class="crece" maxlength="300" placeholder="Respuesta (opcional)" aria-label="Respuesta">
+      <button class="boton peligro" formaction="/intercambios/{{ x.id }}/denegar">Denegar</button>
+      <button class="boton verde" formaction="/intercambios/{{ x.id }}/aprobar" {{ "disabled" if fallos }}>{{ icono("check", "p") }} Aprobar</button></form>
+  </div>
+  {% endfor %}
+  {% if mios_i %}<div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Con</th><th>Días</th><th>Estado</th><th data-ordenar="no"></th></tr></thead><tbody>
+  {% for x in mios_i %}{% set soy_yo = x.solicitante_id == sesion.uid %}<tr>
+    <td>{{ nombres.get(x.companera_id if soy_yo else x.solicitante_id) }}<div class="mudo peq">{{ "La propones tú" if soy_yo else "Te lo propone" }}</div></td>
+    <td data-valor="{{ x.fecha.isoformat() }}">{{ x.fecha|fecha }}{% if x.fecha_vuelta %}<div class="mudo peq">y {{ x.fecha_vuelta|fecha }}</div>{% endif %}</td>
+    <td><span class="chip i-{{ 'resuelta' if x.estado == 'aprobado' else 'en_curso' if x.estado in ('propuesto', 'aceptado') else 'abierta' }}">{{ ESTADOS_INTERCAMBIO[x.estado] }}</span>{% if x.respuesta %}<div class="mudo peq">{{ x.respuesta }}</div>{% endif %}</td>
+    <td>{% if not soy_yo and x.estado == "propuesto" %}<form class="fila nowrap" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="boton p" formaction="/intercambios/{{ x.id }}/rechazar">No puedo</button><button class="boton p verde" formaction="/intercambios/{{ x.id }}/aceptar">Acepto</button></form>
+      {% elif soy_yo and x.estado in ("propuesto", "aceptado") %}<form method="post" action="/intercambios/{{ x.id }}/anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Anular</button></form>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>{% endif %}
+</div></section>
+
+<dialog id="dlg-intercambio">
+  <form method="post" action="/intercambios"><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Proponer un cambio de turno</h2>
+    <p class="mudo">Os cambiáis lo que tenéis puesto ese día (turno o libre). Si quieres, añade otro día para devolver el favor.</p>
+    <div class="campo"><label for="ic">Con</label><select id="ic" name="companera" required><option value="">Elige…</option>{% for u in companeras %}<option value="{{ u.id }}">{{ u.nombre }}</option>{% endfor %}</select></div>
+    <div class="campos d2">
+      <div class="campo"><label for="if">Día</label><input id="if" type="date" name="fecha" required min="{{ hoy.isoformat() }}"></div>
+      <div class="campo"><label for="iv">Día de vuelta (opcional)</label><input id="iv" type="date" name="fecha_vuelta" min="{{ hoy.isoformat() }}"></div>
+    </div>
+    <div class="campo"><label for="ico">Comentario</label><input id="ico" name="comentario" maxlength="300"></div>
+  </div>
+  <div class="acciones"><button class="boton" type="button" data-cerrar-dialogo>Cancelar</button><button class="boton primario">{{ icono("enviar", "p") }} Proponer</button></div></form>
+</dialog>
+
+<dialog id="dlg-ausencia">
+  <form method="post" action="/ausencias"><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Nueva solicitud</h2>
+    <div class="campo"><label for="ti">Qué pides</label><select id="ti" name="tipo" required>{% for k, v in TIPOS_SOLICITUD.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <span class="ayuda">«Preferencia de librar»: un día que te viene bien librar; se intenta al hacer el cuadrante.</span></div>
+    <div class="campos d2">
+      <div class="campo"><label for="de">Desde</label><input id="de" type="date" name="desde" required min="{{ hoy.isoformat() }}"></div>
+      <div class="campo"><label for="ha">Hasta</label><input id="ha" type="date" name="hasta" min="{{ hoy.isoformat() }}"><span class="ayuda">Vacío = un solo día.</span></div>
+    </div>
+    <div class="campo"><label for="mo">Motivo (solo permisos)</label><select id="mo" name="motivo"><option value="">—</option>{% for m in motivos %}<option>{{ m }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="co">Comentario</label><input id="co" name="comentario" maxlength="500"></div>
+  </div>
+  <div class="acciones"><button class="boton" type="button" data-cerrar-dialogo>Cancelar</button><button class="boton primario">{{ icono("enviar", "p") }} Enviar</button></div></form>
+</dialog>
+{% endblock %}

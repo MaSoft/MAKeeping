@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Mi hoja{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Mi hoja</h1><div class="sub">{{ hoy|fecha }} · {{ hechas }} de {{ servicios|length }} hechas</div></div>
+  <a class="boton" href="/incidencias/nueva">{{ icono("herramienta", "p") }} Avisar de una avería</a></div>
+{% if not servicios %}{{ vacio("Todavía no tienes habitaciones asignadas hoy.", "documento") }}{% else %}
+<p class="mudo peq">Hazlas en el orden que prefieras. Las urgentes y las que hay que repasar salen arriba.</p>
+{% endif %}
+<div class="hoja">
+{% for x in servicios %}{% set h = habs.get(x.habitacion_id) %}
+  <article class="tarea s-{{ x.estado }}{{ ' urgente' if x.prioridad == 2 }}">
+    <div class="tarea-cab">
+      <span class="tarea-num">{{ h.numero if h else "?" }}</span>
+      <div class="crece">
+        <div><strong>{{ TIPOS_SERVICIO[x.tipo] }}</strong>{% if x.vip %} <span class="chip p-alta">VIP</span>{% endif %}{% if x.prioridad %} <span class="chip {{ 'p-urgente' if x.prioridad == 2 else 'p-alta' }}">{{ PRIORIDADES[x.prioridad] }}</span>{% endif %}</div>
+        <div class="mudo peq">{{ ESTADOS_SERVICIO[x.estado] }}{% if x.hora_llegada %} · llega {{ x.hora_llegada }}{% endif %}</div>
+      </div>
+    </div>
+    {% if x.notas %}<div class="nota-tarea">{{ icono("info", "p") }} {{ x.notas }}</div>{% endif %}
+    {% if x.tipo in ("salida", "salida_entrada") and not x.salida_hecha and esperar_salida and x.estado not in ("hecha", "revisada") %}
+      <div class="nota-tarea aviso">⌛ El cliente aún no ha salido: recepción te avisará.</div>
+    {% endif %}
+    {% if x.estado not in ("hecha", "revisada", "rechaza", "durmio_fuera", "anulada") %}
+    <div class="tarea-botones">
+      {% if x.estado != "en_curso" %}
+      <form method="post" action="/servicios/{{ x.id }}/empezar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton grande">{{ icono("play", "p") }} Empezar</button></form>
+      {% endif %}
+      <form method="post" action="/servicios/{{ x.id }}/terminar" class="crece fila nowrap"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="observaciones" placeholder="Nota (opcional)" aria-label="Nota para la gobernanta" class="crece">
+        <button class="boton verde grande">{{ icono("check", "p") }} Hecha</button></form>
+    </div>
+    <details class="tarea-mas"><summary>Más opciones</summary>
+      <div class="fila mt-p">
+      {% if x.tipo == "cliente" %}
+        {% for m, t in (("no_molestar", "No molestar"), ("rechaza", "Rechaza el servicio"), ("durmio_fuera", "No ha dormido")) %}
+        <form method="post" action="/servicios/{{ x.id }}/{{ m }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ t }}</button></form>
+        {% endfor %}
+      {% endif %}
+      <a class="boton p" href="/incidencias/nueva?habitacion={{ x.habitacion_id }}">{{ icono("herramienta", "p") }} Avería o falta</a>
+      </div>
+      <form method="post" action="/servicios/{{ x.id }}/extra" class="fila mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <select name="minutos" aria-label="Tiempo de más"><option value="10">+10 min</option><option value="20" selected>+20 min</option><option value="30">+30 min</option><option value="45">+45 min</option><option value="60">+60 min</option></select>
+        <input name="motivo" placeholder="Qué pasa (muy sucia, niños…)" required class="crece" aria-label="Motivo" value="{{ x.motivo_extra }}">
+        <button class="boton p">Necesita más tiempo</button></form>
+    </details>
+    {% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

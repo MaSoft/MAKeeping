@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Mi perfil</h1><div class="sub">{{ u.nombre }} · {{ u.email }} · {{ NOMBRES_ROL.get(u.rol, u.rol) }}</div></div></div>
+<div class="rejilla d2">
+  <form class="tarjeta" method="post" action="/perfil/clave"><div class="cab"><h2>Cambiar la contraseña</h2></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="a">Contraseña actual</label><input id="a" name="actual" type="password" autocomplete="current-password" required></div>
+    <div class="campo"><label for="c">Nueva</label><input id="c" name="clave" type="password" autocomplete="new-password" required minlength="12"><span class="ayuda">Al menos 12 caracteres.</span></div>
+    <div class="campo"><label for="c2">Repítela</label><input id="c2" name="clave2" type="password" autocomplete="new-password" required minlength="12"></div>
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+  <section class="tarjeta"><div class="cab"><h2>Verificación en dos pasos</h2></div><div class="cuerpo">
+    <p>{% if u.totp_activo %}{{ icono("escudo", "p") }} Activada.{% else %}Desactivada. Protege tu cuenta aunque alguien sepa tu contraseña.{% endif %}</p>
+    <a class="boton" href="/perfil/doble-factor">{{ "Gestionar" if u.totp_activo else "Activar" }}</a>
+  </div></section>
+  {% if usa_app %}
+  <section class="tarjeta"><div class="cab"><h2>Aplicación móvil</h2>{% if apk %}<a class="boton p" href="/perfil/app.apk">{{ icono("descargar", "p") }} Descargar</a>{% endif %}</div><div class="cuerpo">
+    <p class="mudo">Tu hoja, fichar, avisar de averías con foto y tu cuadrante en el móvil. Funciona sin cobertura: lo que hagas se envía al recuperarla.</p>
+    {% if moviles %}<ul class="lista-simple mb">{% for m in moviles %}<li>{{ icono("movil") }}<div class="crece"><div>{{ m.nombre }}</div><div class="mudo peq">Vinculado el {{ m.creado|fecha }}{% if m.ultimo_uso %} · último uso {{ m.ultimo_uso|hace }}{% endif %}</div></div>
+      <form method="post" action="/perfil/movil/{{ m.id }}/quitar" data-confirmar="Ese móvil dejará de tener acceso." data-boton="Desvincular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Desvincular</button></form></li>{% endfor %}</ul>{% endif %}
+    <form method="post" action="/perfil/movil/vincular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario">{{ icono("qr", "p") }} Vincular un móvil con QR</button></form>
+  </div></section>
+  {% endif %}
+</div>
+{% endblock %}

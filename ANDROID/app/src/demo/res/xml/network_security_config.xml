@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en «MAKeeping demo»: permite la demo del PC por http en la red local (192.168.x.x:8077). La APK de verdad es solo HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
