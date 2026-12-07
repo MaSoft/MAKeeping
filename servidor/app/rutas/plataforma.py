@@ -1,4 +1,4 @@
-"""Plataforma (Masoft): alta de empresas, sus dominios y su primera persona de dirección.
+"""Plataforma (superadministrador de la instalación): alta de empresas, sus dominios y su primera persona de dirección.
 
 Solo responde en el dominio de la plataforma. Contraseña + doble factor SIEMPRE (el superadministrador se crea con
 ``python -m scripts.crear_superadmin``, que ya deja el doble factor activo). Cookie propia, distinta de la de empresa.
